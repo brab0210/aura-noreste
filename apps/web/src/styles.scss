@@ -1,1 +1,53 @@
-/* You can add global styles to this file, and also import other style files */
+/* Design tokens para Aura Noreste - Dirección 'Selva Editorial' */
+:root {
+  /* Paleta cromática */
+  --color-canvas: #f7f3ec;
+  --color-canvas-subtle: #efeae0;
+  --color-ink: #1f2621;
+  --color-ink-muted: #576159;
+  --color-ink-faint: #8a948c;
+  --color-brand-primary: #526451;
+  --color-brand-hover: #435342;
+  --color-accent-terracota: #b96e51;
+  --color-sand: #dccfbf;
+  --color-white: #ffffff;
+  --color-border: #dfd8cb;
+
+  /* Tipografías */
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+
+  /* Espaciado */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* Bordes y sombras */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(31, 38, 33, 0.05);
+  --shadow-md: 0 4px 12px rgba(31, 38, 33, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

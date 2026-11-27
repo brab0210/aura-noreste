@@ -6,7 +6,13 @@
   "scripts": {
     "api:dev": "npm run start:dev --prefix apps/api",
     "api:build": "npm run build --prefix apps/api",
+    "api:test": "npm run test --prefix apps/api",
+    "api:lint": "npm run lint --prefix apps/api",
     "web:dev": "npm run start --prefix apps/web",
-    "web:build": "npm run build --prefix apps/web"
+    "web:build": "npm run build --prefix apps/web",
+    "web:test": "npm run test --prefix apps/web",
+    "build": "npm run api:build && npm run web:build",
+    "test": "npm run api:test",
+    "lint": "npm run api:lint"
   }
 }
