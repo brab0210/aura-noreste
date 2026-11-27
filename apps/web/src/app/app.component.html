@@ -1,0 +1,87 @@
+<main class="storefront">
+  <div class="announcement">
+    <span>Envío gratis desde $100.000</span
+    ><span>Hasta 6 cuotas sin interés</span>
+  </div>
+  <header class="header">
+    <a class="brand" href="#inicio" aria-label="Aura Noreste, inicio"
+      >aura noreste</a
+    >
+    <nav aria-label="Navegación principal">
+      <a href="#novedades">Novedades</a><a href="#mujer">Mujer</a
+      ><a href="#hombre">Hombre</a><a href="#coleccion">Colección</a>
+    </nav>
+    <div class="header-actions">
+      <button type="button" class="text-button">Buscar</button>
+      <button
+        type="button"
+        class="currency"
+        (click)="toggleCurrency()"
+        [attr.aria-label]="'Cambiar moneda. Actual: ' + currency"
+      >
+        {{ currency }} <span *ngIf="currency === 'USD'">≈</span></button
+      ><button type="button" class="text-button" aria-label="Favoritos">
+        ♡</button
+      ><button type="button" class="text-button">Bolsa (0)</button>
+    </div>
+  </header>
+  <section id="inicio" class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Otoño · invierno 2026</p>
+      <h1>Vestir el ritmo de cada día.</h1>
+      <p class="intro">
+        Prendas simples, versátiles y hechas para acompañarte.
+      </p>
+      <a class="primary-button" href="#novedades">Ver colección</a>
+    </div>
+    <div
+      class="hero-image"
+      aria-label="Espacio para campaña editorial de Aura Noreste"
+    >
+      <span>Nueva colección</span>
+    </div>
+  </section>
+  <section id="novedades" class="products-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Selección de temporada</p>
+        <h2>Elegidos para vos</h2>
+      </div>
+      <a href="#coleccion">Ver todo →</a>
+    </div>
+    <div class="product-grid">
+      <article
+        class="product-card"
+        *ngFor="let product of products; let index = index"
+      >
+        <div class="product-image" [class]="'product-image tone-' + index">
+          <button type="button" aria-label="Agregar a favoritos">♡</button
+          ><span *ngIf="index === 1" class="badge">Nuevo</span>
+        </div>
+        <h3>{{ product.name }}</h3>
+        <p class="product-category">{{ product.category }}</p>
+        <strong>{{ displayPrice(product.priceArs) }}</strong
+        ><small *ngIf="currency === 'USD'"
+          >Precio de referencia · BNA venta</small
+        >
+      </article>
+    </div>
+  </section>
+  <section id="coleccion" class="promise">
+    <div>
+      <span>01</span>
+      <h2>Hasta 5 talles</h2>
+      <p>Variantes claras y stock real por producto.</p>
+    </div>
+    <div>
+      <span>02</span>
+      <h2>Envío o retiro</h2>
+      <p>Elegí la opción que mejor te quede.</p>
+    </div>
+    <div>
+      <span>03</span>
+      <h2>Precios transparentes</h2>
+      <p>ARS como moneda de compra, USD sólo como referencia.</p>
+    </div>
+  </section>
+</main>
