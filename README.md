@@ -39,3 +39,18 @@ La API se expone en `http://localhost:3000/api/v1` y Swagger en `http://localhos
   - `GET /api/v1/catalog/products/:slug`: detalle de producto.
   - `GET /api/v1/catalog/exchange-rate`: cotización del dólar billete vendedor BNA.
 - **Storefront Angular integrado:** Consumo en vivo de categorías, productos y cotización BNA mediante `CatalogService`, selector de categorías reactivo, buscador de prendas, conversión instantánea de precios ARS/USD y grilla visual responsive con imágenes y etiquetas de oferta/descuento.
+
+### Hito 3 — Identidad, perfil y seguridad (Completado)
+- **Entidades TypeORM:** `User`, `OAuthAccount`, `Address`, `RefreshToken` y `VerificationToken` (verificación de email, reset de contraseña y OTP telefónico).
+- **Autenticación y Sesión:**
+  - Registro, verificación de email, login local con `bcrypt`, recuperación y restablecimiento de contraseña.
+  - Access token JWT breve (15m) y refresh token rotativo persistido en DB y entregado mediante cookie `httpOnly` (`sameSite: 'lax'`).
+  - Política de inactividad de 48 horas (`lastActivityAt`): cualquier sesión sin actividad durante más de 48h se revoca automáticamente aunque tenga "Mantener sesión" activo.
+  - Estrategias Passport OAuth 2.0 para Google y GitHub con vinculación segura de cuentas y flujo de onboarding.
+  - Abstracción `PhoneVerificationProvider` con implementación mock de desarrollo (`POST /api/v1/auth/phone/send-otp` y `verify-otp`).
+  - Guards `JwtAuthGuard` y `RolesGuard` (`@Roles(UserRole.ADMIN)`) + pruebas unitarias en `auth.service.spec.ts`.
+- **Perfil y Direcciones (`UsersModule`):** Endpoints protegidos `/api/v1/users/me` y CRUD de `/api/v1/users/me/addresses`.
+- **Frontend Angular:**
+  - `AuthService` con signals y access token exclusivamente en memoria (restauración de sesión vía `provideAppInitializer`).
+  - `authInterceptor` con renovación automática tras `401` y `authGuard` / `guestGuard`.
+  - Vistas integradas para Login, Registro, Verificación de email, Recuperación/Restablecimiento de contraseña, Callback OAuth y Mi Cuenta (perfil, onboarding, OTP teléfono y direcciones).

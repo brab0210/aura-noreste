@@ -5,139 +5,28 @@
   </div>
 
   <header class="header">
-    <a class="brand" href="#inicio" aria-label="Aura Noreste, inicio">aura noreste</a>
-    
+    <a class="brand" routerLink="/" aria-label="Aura Noreste, inicio">aura noreste</a>
+
     <nav aria-label="Navegación principal">
-      <button 
-        type="button" 
-        class="nav-tab" 
-        [class.active]="selectedCategorySlug === null"
-        (click)="loadProducts()">
-        Todos
-      </button>
-      <button 
-        *ngFor="let cat of categories" 
-        type="button" 
-        class="nav-tab"
-        [class.active]="selectedCategorySlug === cat.slug"
-        (click)="loadProducts(cat.slug)">
-        {{ cat.name }}
-      </button>
+      <a routerLink="/" class="nav-link">Catálogo</a>
+      <a *ngIf="isAuthenticated()" routerLink="/account" class="nav-link">Mi cuenta</a>
     </nav>
 
     <div class="header-actions">
-      <input 
-        type="text" 
-        class="search-input" 
-        placeholder="Buscar prenda..." 
-        [(ngModel)]="searchQuery" 
-        aria-label="Buscar en el catálogo"
-      />
-      <button
-        type="button"
-        class="currency"
-        (click)="toggleCurrency()"
-        [attr.aria-label]="'Cambiar moneda. Actual: ' + currency">
-        {{ currency }} <span *ngIf="currency === 'USD'">≈</span>
-      </button>
+      <ng-container *ngIf="!isAuthenticated(); else loggedActions">
+        <a routerLink="/login" class="text-button">Ingresar</a>
+        <a routerLink="/register" class="text-button primary">Crear cuenta</a>
+      </ng-container>
+      <ng-template #loggedActions>
+        <a routerLink="/account" class="text-button">
+          {{ user()?.firstName || user()?.email }}
+        </a>
+        <button type="button" class="text-button" (click)="logout()">Salir</button>
+      </ng-template>
       <button type="button" class="text-button" aria-label="Favoritos">♡</button>
       <button type="button" class="text-button">Bolsa (0)</button>
     </div>
   </header>
 
-  <section id="inicio" class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Otoño · invierno 2026</p>
-      <h1>Vestir el ritmo de cada día.</h1>
-      <p class="intro">
-        Prendas simples, versátiles y hechas para acompañarte con el aire del litoral.
-      </p>
-      <a class="primary-button" href="#catalogo">Explorar prendas</a>
-    </div>
-    <div class="hero-image" aria-label="Espacio para campaña editorial de Aura Noreste">
-      <span>Nueva temporada</span>
-    </div>
-  </section>
-
-  <section id="catalogo" class="products-section">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Catálogo completo en vivo</p>
-        <h2>
-          {{ selectedCategorySlug ? (selectedCategorySlug | titlecase) : 'Toda la colección' }}
-          ({{ filteredProducts.length }})
-        </h2>
-      </div>
-      <span *ngIf="currency === 'USD'" class="bna-notice">
-        Cotización BNA venta: ${{ bnaSellRate }}
-      </span>
-    </div>
-
-    <!-- Estado de carga -->
-    <div *ngIf="isLoading" class="state-message">
-      <p>Cargando catálogo de Aura Noreste...</p>
-    </div>
-
-    <!-- Error de carga -->
-    <div *ngIf="error && !isLoading" class="state-message error">
-      <p>{{ error }}</p>
-      <button type="button" class="primary-button" (click)="loadCatalogData()">Reintentar</button>
-    </div>
-
-    <!-- Grilla de productos -->
-    <div *ngIf="!isLoading && !error" class="product-grid">
-      <article class="product-card" *ngFor="let product of filteredProducts; let i = index">
-        <div class="product-image">
-          <img 
-            *ngIf="product.images && product.images.length > 0" 
-            [src]="product.images[0].url" 
-            [alt]="product.images[0].altText || product.name" 
-            loading="lazy"
-          />
-          <button type="button" class="fav-button" aria-label="Agregar a favoritos">♡</button>
-          <span *ngIf="product.discountPercentage > 0" class="badge">
-            -{{ product.discountPercentage }}%
-          </span>
-        </div>
-
-        <div class="product-info">
-          <p class="product-category">{{ product.category.name || 'Indumentaria' }}</p>
-          <h3>{{ product.name }}</h3>
-          
-          <div class="variant-chips" *ngIf="product.variants && product.variants.length > 0">
-            <span *ngFor="let variant of product.variants.slice(0, 4)" class="size-chip">
-              {{ variant.size }}
-            </span>
-          </div>
-
-          <div class="price-row">
-            <strong>{{ displayPrice(product.basePriceArs) }}</strong>
-            <small *ngIf="currency === 'USD'">Aprox. BNA</small>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <div *ngIf="!isLoading && !error && filteredProducts.length === 0" class="state-message">
-      <p>No se encontraron prendas que coincidan con la búsqueda.</p>
-    </div>
-  </section>
-
-  <section class="promise">
-    <div>
-      <span>01</span>
-      <h2>Hasta 5 talles</h2>
-      <p>Variantes claras y stock real por prenda.</p>
-    </div>
-    <div>
-      <span>02</span>
-      <h2>Envío o retiro</h2>
-      <p>Opciones de entrega y seguimiento transparente.</p>
-    </div>
-    <div>
-      <span>03</span>
-      <h2>Precios claros</h2>
-      <p>Cobro en ARS, referencia informativa BNA en USD.</p>
-    </div>
-  </section>
+  <router-outlet></router-outlet>
 </main>
