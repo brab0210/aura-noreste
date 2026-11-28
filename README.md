@@ -16,6 +16,12 @@ npm run web:dev
 
 La API se expone en `http://localhost:3000/api/v1` y Swagger en `http://localhost:3000/docs`.
 
+## Flujo de Trabajo (Gitflow)
+
+- `main`: rama de producción y versiones estables validadas.
+- `develop`: rama de integración de características.
+- `feat/*`, `fix/*`: ramas de trabajo por hito/funcionalidad. Todo cambio se desarrolla en su rama, se valida con tests y build, y se fusiona mediante PR a `develop`. Tras validar `develop`, se hace PR a `main`.
+
 ## Estado del proyecto
 
 ### Hito 1 — Fundación del monorepo y calidad (Completado)
@@ -24,8 +30,27 @@ La API se expone en `http://localhost:3000/api/v1` y Swagger en `http://localhos
 - **Frontend base:** Angular 19 standalone configurado con routing, tokens de diseño de la identidad "Selva editorial" (`styles.scss`), demostración interactiva de cotización BNA y layout inicial responsive.
 - **Calidad y CI:** Workflows de GitHub Actions en `.github/workflows/ci.yml` ejecutando lint, tests y build para ambas aplicaciones; `.env.example` en la raíz y en `apps/api` documentando las variables requeridas.
 
-### Hito 2 — Datos y catálogo público (En progreso)
-- Modelado de entidades TypeORM: `Category`, `Brand`, `Product`, `ProductVariant`, `ProductImage`, `Color`, `Size`.
-- Migraciones e integración con Neon DB.
-- Seed de catálogo con 50+ productos iniciales.
-- Endpoints del catálogo y cliente frontend para navegación.
+### Hito 2 — Datos y catálogo público (Completado)
+- **Modelado de entidades TypeORM:** `Category`, `Product`, `ProductVariant`, `ProductImage` y `ExchangeRate` creados con relaciones, tipado e índices correspondientes.
+- **Seed en Neon DB:** Script idempotente (`npm run api:seed`) que pobló la base de datos con 4 categorías normalizadas, 52 productos activos, 104 imágenes y más de 300 variantes (talles y colores) junto con la cotización inicial BNA en USD.
+- **Endpoints de Catálogo:**
+  - `GET /api/v1/catalog/categories`: listado de categorías.
+  - `GET /api/v1/catalog/products`: listado de productos con variantes e imágenes (filtro por `?category=slug`).
+  - `GET /api/v1/catalog/products/:slug`: detalle de producto.
+  - `GET /api/v1/catalog/exchange-rate`: cotización del dólar billete vendedor BNA.
+- **Storefront Angular integrado:** Consumo en vivo de categorías, productos y cotización BNA mediante `CatalogService`, selector de categorías reactivo, buscador de prendas, conversión instantánea de precios ARS/USD y grilla visual responsive con imágenes y etiquetas de oferta/descuento.
+
+### Hito 3 — Identidad, perfil y seguridad (Completado)
+- **Entidades TypeORM:** `User`, `OAuthAccount`, `Address`, `RefreshToken` y `VerificationToken` (verificación de email, reset de contraseña y OTP telefónico).
+- **Autenticación y Sesión:**
+  - Registro, verificación de email, login local con `bcrypt`, recuperación y restablecimiento de contraseña.
+  - Access token JWT breve (15m) y refresh token rotativo persistido en DB y entregado mediante cookie `httpOnly` (`sameSite: 'lax'`).
+  - Política de inactividad de 48 horas (`lastActivityAt`): cualquier sesión sin actividad durante más de 48h se revoca automáticamente aunque tenga "Mantener sesión" activo.
+  - Estrategias Passport OAuth 2.0 para Google y GitHub con vinculación segura de cuentas y flujo de onboarding.
+  - Abstracción `PhoneVerificationProvider` con implementación mock de desarrollo (`POST /api/v1/auth/phone/send-otp` y `verify-otp`).
+  - Guards `JwtAuthGuard` y `RolesGuard` (`@Roles(UserRole.ADMIN)`) + pruebas unitarias en `auth.service.spec.ts`.
+- **Perfil y Direcciones (`UsersModule`):** Endpoints protegidos `/api/v1/users/me` y CRUD de `/api/v1/users/me/addresses`.
+- **Frontend Angular:**
+  - `AuthService` con signals y access token exclusivamente en memoria (restauración de sesión vía `provideAppInitializer`).
+  - `authInterceptor` con renovación automática tras `401` y `authGuard` / `guestGuard`.
+  - Vistas integradas para Login, Registro, Verificación de email, Recuperación/Restablecimiento de contraseña, Callback OAuth y Mi Cuenta (perfil, onboarding, OTP teléfono y direcciones).
