@@ -27,10 +27,10 @@ export class VerificationToken {
   type: VerificationType;
 
   @Index()
-  @Column({ name: 'token_hash', length: 255 })
+  @Column({ name: 'token_hash', type: 'varchar', length: 255 })
   tokenHash: string;
 
-  @Column({ length: 180, nullable: true })
+  @Column({ type: 'varchar', length: 180, nullable: true })
   target: string | null; // email o teléfono destino
 
   @Column({ type: 'int', default: 0 })

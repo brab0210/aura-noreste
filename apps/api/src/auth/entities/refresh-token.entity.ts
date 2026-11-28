@@ -33,7 +33,7 @@ export class RefreshToken {
   @Column({ name: 'user_agent', type: 'text', nullable: true })
   userAgent: string | null;
 
-  @Column({ name: 'ip_address', length: 64, nullable: true })
+  @Column({ type: 'varchar', name: 'ip_address', length: 64, nullable: true })
   ipAddress: string | null;
 
   @Column({ name: 'user_id' })

@@ -23,7 +23,7 @@ export class Address {
   @Column({ length: 30 })
   number: string;
 
-  @Column({ length: 60, nullable: true })
+  @Column({ type: 'varchar', length: 60, nullable: true })
   apartment: string | null;
 
   @Column({ length: 100 })
