@@ -23,8 +23,37 @@
         </a>
         <button type="button" class="text-button" (click)="logout()">Salir</button>
       </ng-template>
-      <button type="button" class="text-button" aria-label="Favoritos">♡</button>
-      <button type="button" class="text-button">Bolsa (0)</button>
+
+      <a routerLink="/favoritos" class="text-button" aria-label="Favoritos">♡</a>
+
+      <div class="mini-cart-wrap">
+        <button
+          type="button"
+          class="text-button"
+          aria-controls="mini-cart"
+          [attr.aria-expanded]="miniCartOpen()"
+          (click)="toggleMiniCart()"
+        >
+          Bolsa ({{ cart.itemCount() }})
+        </button>
+
+        <div id="mini-cart" class="mini-cart" *ngIf="miniCartOpen()">
+          <p class="empty" *ngIf="cart.lines().length === 0">Tu bolsa está vacía.</p>
+          <ul *ngIf="cart.lines().length > 0">
+            <li *ngFor="let line of cart.lines().slice(0, 3)">
+              <span>{{ line.productName }} × {{ line.quantity }}</span>
+              <strong>{{ formatArs(line.lineTotal) }}</strong>
+            </li>
+          </ul>
+          <p class="more" *ngIf="cart.lines().length > 3">
+            y {{ cart.lines().length - 3 }} producto(s) más
+          </p>
+          <p *ngIf="cart.lines().length > 0">
+            Subtotal: <strong>{{ formatArs(cart.totals().subtotal) }}</strong>
+          </p>
+          <a class="view" routerLink="/carrito" (click)="closeMiniCart()">Ver bolsa</a>
+        </div>
+      </div>
     </div>
   </header>
 

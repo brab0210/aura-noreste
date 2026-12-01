@@ -54,3 +54,18 @@ La API se expone en `http://localhost:3000/api/v1` y Swagger en `http://localhos
   - `AuthService` con signals y access token exclusivamente en memoria (restauración de sesión vía `provideAppInitializer`).
   - `authInterceptor` con renovación automática tras `401` y `authGuard` / `guestGuard`.
   - Vistas integradas para Login, Registro, Verificación de email, Recuperación/Restablecimiento de contraseña, Callback OAuth y Mi Cuenta (perfil, onboarding, OTP teléfono y direcciones).
+
+### Hito 4 — Wishlist, carrito y promociones (Completado)
+- **Entidades TypeORM:** `Cart`, `CartItem`, `Wishlist`, `WishlistItem`, `Coupon` y `CouponUsage`.
+- **Carrito:** invitado identificado por cookie `httpOnly` (`cart_token`, 30 días) y usuario autenticado. Al iniciar sesión, `POST /api/v1/cart/merge` fusiona el carrito de invitado limitando cantidades al stock disponible.
+- **Precios y totales en servidor:** el precio del ítem es el de la variante (`priceArs`) o, si no tiene, el base del producto. Cada línea guarda `priceSnapshot`. Subtotal, descuento y total se calculan siempre en el backend; el cliente nunca envía precios.
+- **Cupones:** validación centralizada en `PromotionsService` (vigencia, usos globales y por usuario, monto mínimo, descuento fijo o porcentual). `POST /api/v1/coupons/validate` valida de forma standalone.
+- **Wishlist:** `GET/POST/DELETE /api/v1/wishlist`, sólo para usuarios autenticados; verifica que el producto exista.
+- **Guard opcional:** `OptionalJwtAuthGuard` puebla `request.user` cuando hay token y permite continuar como invitado en caso contrario.
+- **Frontend Angular:**
+  - `CartService` y `WishlistService` con signals; el estado sigue a la sesión (fusión al login, reinicio al salir).
+  - Página de producto (`/producto/:slug`) con selección de talle y color, cantidad y alta en bolsa.
+  - Mini-carrito en el encabezado y página de bolsa (`/carrito`) con cantidades, eliminación, cupón, resumen y progreso a envío gratis (ARS 100.000).
+  - Página de favoritos (`/favoritos`, requiere sesión) y corazón en las tarjetas del catálogo.
+- **Pendiente para el Hito 5:** registrar `coupon_usages` al confirmar la compra y habilitar el botón de pago (hoy queda deshabilitado).
+- **Pruebas:** API con 14 tests unitarios (Jest) sobre carrito, promociones y wishlist; web con 7 tests (Karma): 4 sobre `CartService` y 3 sobre `AppComponent`.

@@ -1,14 +1,17 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { CatalogService, Product, Category } from '../../services/catalog.service';
+import { WishlistService } from '../../core/wishlist/wishlist.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 type Currency = 'ARS' | 'USD';
 
 @Component({
   selector: 'app-storefront',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <section id="inicio" class="hero">
       <div class="hero-copy">
@@ -93,7 +96,14 @@ type Currency = 'ARS' | 'USD';
               [alt]="product.images[0].altText || product.name"
               loading="lazy"
             />
-            <button type="button" class="fav-button" aria-label="Agregar a favoritos">♡</button>
+            <button
+              type="button"
+              class="fav-button"
+              [class.active]="wishlist.has(product.id)"
+              [attr.aria-pressed]="wishlist.has(product.id)"
+              [attr.aria-label]="wishlist.has(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+              (click)="toggleFavorite(product)"
+            >{{ wishlist.has(product.id) ? '♥' : '♡' }}</button>
             <span *ngIf="product.discountPercentage > 0" class="badge">
               -{{ product.discountPercentage }}%
             </span>
@@ -101,7 +111,7 @@ type Currency = 'ARS' | 'USD';
 
           <div class="product-info">
             <p class="product-category">{{ product.category.name || 'Indumentaria' }}</p>
-            <h3>{{ product.name }}</h3>
+            <h3><a [routerLink]="['/producto', product.slug]">{{ product.name }}</a></h3>
 
             <div class="variant-chips" *ngIf="product.variants && product.variants.length > 0">
               <span *ngFor="let variant of product.variants.slice(0, 4)" class="size-chip">
@@ -295,7 +305,22 @@ export class StorefrontComponent implements OnInit {
   isLoading = true;
   error: string | null = null;
 
+  readonly wishlist = inject(WishlistService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
   constructor(private readonly catalogService: CatalogService) {}
+
+  toggleFavorite(product: Product): void {
+    if (!this.auth.isAuthenticated()) {
+      void this.router.navigate(['/login']);
+      return;
+    }
+    const request = this.wishlist.has(product.id)
+      ? this.wishlist.remove(product.id)
+      : this.wishlist.add(product.id);
+    request.subscribe();
+  }
 
   ngOnInit(): void {
     this.loadCatalogData();
