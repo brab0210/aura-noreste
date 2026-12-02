@@ -29,7 +29,12 @@ export class OAuthAccount {
   @Column({ name: 'provider_id', length: 180 })
   providerId: string;
 
-  @Column({ name: 'provider_email', type: 'varchar', length: 180, nullable: true })
+  @Column({
+    name: 'provider_email',
+    type: 'varchar',
+    length: 180,
+    nullable: true,
+  })
   providerEmail: string | null;
 
   @Column({ name: 'user_id' })

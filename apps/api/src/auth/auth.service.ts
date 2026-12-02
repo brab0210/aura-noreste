@@ -115,7 +115,9 @@ export class AuthService {
     });
 
     if (existing) {
-      throw new ConflictException('Ya existe una cuenta registrada con ese email.');
+      throw new ConflictException(
+        'Ya existe una cuenta registrada con ese email.',
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.password, this.saltRounds);
@@ -233,7 +235,12 @@ export class AuthService {
       relations: { user: true },
     });
 
-    if (!existing || existing.revokedAt || !existing.user || !existing.user.isActive) {
+    if (
+      !existing ||
+      existing.revokedAt ||
+      !existing.user ||
+      !existing.user.isActive
+    ) {
       throw new UnauthorizedException('Sesión inválida o revocada.');
     }
 
@@ -355,7 +362,11 @@ export class AuthService {
   async handleOAuthLogin(
     payload: OAuthProfilePayload,
     meta: SessionMeta,
-  ): Promise<{ rawRefreshToken: string; expiresAt: Date; needsOnboarding: boolean }> {
+  ): Promise<{
+    rawRefreshToken: string;
+    expiresAt: Date;
+    needsOnboarding: boolean;
+  }> {
     let oauthAccount = await this.oauthRepo.findOne({
       where: {
         provider: payload.provider,
