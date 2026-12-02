@@ -1,5 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartLine, CartService } from '../../core/cart/cart.service';
@@ -16,7 +17,7 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
 
       <div *ngIf="isLoading()" class="state-message" role="status">Cargando tu bolsa…</div>
 
-      <div *ngIf="!isLoading() && cart.lines().length === 0" class="state-message">
+      <div *ngIf="!isLoading() && !error() && cart.lines().length === 0" class="state-message">
         <p>Tu bolsa está vacía.</p>
         <a class="primary-button" routerLink="/">Explorar prendas</a>
       </div>
@@ -170,7 +171,9 @@ export class CartComponent implements OnInit {
       next: () => this.isLoading.set(false),
       error: (err: unknown) => {
         this.isLoading.set(false);
-        this.error.set(apiErrorMessage(err, 'No pudimos cargar tu bolsa. Intentá de nuevo.'));
+        // 404 = todavía no hay carrito para este visitante: se muestra como vacío.
+        if (err instanceof HttpErrorResponse && err.status === 404) return;
+        this.error.set('No pudimos cargar tu bolsa. Intentá de nuevo.');
       },
     });
   }

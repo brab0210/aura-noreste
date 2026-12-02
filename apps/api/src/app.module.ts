@@ -32,6 +32,9 @@ import { PromotionsModule } from './promotions/promotions.module';
     CatalogModule,
     UsersModule,
     AuthModule,
+    CartModule,
+    WishlistModule,
+    PromotionsModule,
   ],
   controllers: [AppController],
   providers: [
