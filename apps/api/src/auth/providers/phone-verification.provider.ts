@@ -3,7 +3,10 @@ import { Injectable, Logger } from '@nestjs/common';
 export const PHONE_VERIFICATION_PROVIDER = 'PHONE_VERIFICATION_PROVIDER';
 
 export interface PhoneVerificationProvider {
-  sendOtp(phone: string, code: string): Promise<{ delivered: boolean; channel: string }>;
+  sendOtp(
+    phone: string,
+    code: string,
+  ): Promise<{ delivered: boolean; channel: string }>;
 }
 
 @Injectable()

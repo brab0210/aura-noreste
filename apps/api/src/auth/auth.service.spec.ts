@@ -96,7 +96,11 @@ describe('AuthService & RolesGuard', () => {
     });
 
     const result = await authService.login(
-      { email: 'lucia@auranoreste.com.ar', password: 'Clave1234', keepSignedIn: true },
+      {
+        email: 'lucia@auranoreste.com.ar',
+        password: 'Clave1234',
+        keepSignedIn: true,
+      },
       {},
     );
 
@@ -118,7 +122,12 @@ describe('AuthService & RolesGuard', () => {
       expiresAt: future,
       lastActivityAt: fiftyHoursAgo,
       revokedAt: null,
-      user: { id: 'user-1', email: 'a@b.com', role: UserRole.CUSTOMER, isActive: true },
+      user: {
+        id: 'user-1',
+        email: 'a@b.com',
+        role: UserRole.CUSTOMER,
+        isActive: true,
+      },
     });
 
     await expect(authService.refresh(raw, {})).rejects.toThrow(
@@ -142,7 +151,12 @@ describe('AuthService & RolesGuard', () => {
       expiresAt: future,
       lastActivityAt: tenHoursAgo,
       revokedAt: null,
-      user: { id: 'user-1', email: 'a@b.com', role: UserRole.CUSTOMER, isActive: true },
+      user: {
+        id: 'user-1',
+        email: 'a@b.com',
+        role: UserRole.CUSTOMER,
+        isActive: true,
+      },
     });
 
     const result = await authService.refresh(raw, {});

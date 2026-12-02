@@ -24,10 +24,26 @@ const AppDataSource = new DataSource({
 });
 
 const CATEGORIES_DATA = [
-  { name: 'Remeras', slug: 'remeras', description: 'Prendas básicas de algodón puro y líneas relajadas.' },
-  { name: 'Camisas', slug: 'camisas', description: 'Lino, poplín y texturas nobles para todo momento.' },
-  { name: 'Pantalones', slug: 'pantalones', description: 'Cortes rectos, chinos y calces cómodos.' },
-  { name: 'Vestidos', slug: 'vestidos', description: 'Fluidez, frescura y tonos tierra inspirados en el litoral.' },
+  {
+    name: 'Remeras',
+    slug: 'remeras',
+    description: 'Prendas básicas de algodón puro y líneas relajadas.',
+  },
+  {
+    name: 'Camisas',
+    slug: 'camisas',
+    description: 'Lino, poplín y texturas nobles para todo momento.',
+  },
+  {
+    name: 'Pantalones',
+    slug: 'pantalones',
+    description: 'Cortes rectos, chinos y calces cómodos.',
+  },
+  {
+    name: 'Vestidos',
+    slug: 'vestidos',
+    description: 'Fluidez, frescura y tonos tierra inspirados en el litoral.',
+  },
 ];
 
 const COLORS = [
@@ -50,7 +66,9 @@ async function runSeed() {
   const exchangeRepo = AppDataSource.getRepository(ExchangeRate);
 
   // 1. Guardar cotización inicial de referencia BNA
-  const existingRate = await exchangeRepo.findOne({ where: { currency: 'USD' } });
+  const existingRate = await exchangeRepo.findOne({
+    where: { currency: 'USD' },
+  });
   if (!existingRate) {
     const rate = exchangeRepo.create({
       currency: 'USD',
@@ -78,22 +96,37 @@ async function runSeed() {
   const currentCount = await productRepo.count();
   console.log(`Productos existentes en base: ${currentCount}`);
   if (currentCount >= 50) {
-    console.log(`Ya existen ${currentCount} productos en la base de datos. Saltando seed.`);
+    console.log(
+      `Ya existen ${currentCount} productos en la base de datos. Saltando seed.`,
+    );
     await AppDataSource.destroy();
     return;
   }
 
   // Limpiar productos previos si quedó una corrida parcial
   if (currentCount > 0) {
-    console.log('Limpiando registros parciales previos para asegurar seed limpio...');
+    console.log(
+      'Limpiando registros parciales previos para asegurar seed limpio...',
+    );
     await variantRepo.createQueryBuilder().delete().execute();
     await imageRepo.createQueryBuilder().delete().execute();
     await productRepo.createQueryBuilder().delete().execute();
   }
 
   const prefixes = [
-    'Aura', 'Monte', 'Bruma', 'Selva', 'Litoral', 'Alba', 'Paraná', 'Río', 
-    'Iberá', 'Tierra', 'Misiones', 'Norte', 'Horizonte'
+    'Aura',
+    'Monte',
+    'Bruma',
+    'Selva',
+    'Litoral',
+    'Alba',
+    'Paraná',
+    'Río',
+    'Iberá',
+    'Tierra',
+    'Misiones',
+    'Norte',
+    'Horizonte',
   ];
 
   console.log('Preparando lote de 52 productos...');
@@ -105,9 +138,14 @@ async function runSeed() {
       const name = `${category.name.slice(0, -1)} ${prefix} ${i + 1}`;
       const prodSlug = `${slug}-${prefix.toLowerCase()}-${i + 1}`;
 
-      const basePrice = Math.floor(35000 + (i * 4500) + (slug === 'vestidos' || slug === 'camisas' ? 25000 : 0));
+      const basePrice = Math.floor(
+        35000 +
+          i * 4500 +
+          (slug === 'vestidos' || slug === 'camisas' ? 25000 : 0),
+      );
       const discount = i % 4 === 0 ? 15 : 0;
-      const gender = i % 2 === 0 ? Gender.WOMEN : (i % 3 === 0 ? Gender.MEN : Gender.UNISEX);
+      const gender =
+        i % 2 === 0 ? Gender.WOMEN : i % 3 === 0 ? Gender.MEN : Gender.UNISEX;
 
       const product = productRepo.create({
         name,
@@ -127,7 +165,9 @@ async function runSeed() {
 
   // Guardar todos los productos en una sola llamada en lote
   const savedProducts = await productRepo.save(productsToSave);
-  console.log(`Guardados ${savedProducts.length} productos en la base de datos.`);
+  console.log(
+    `Guardados ${savedProducts.length} productos en la base de datos.`,
+  );
 
   console.log('Preparando imágenes y variantes...');
   const allImages: ProductImage[] = [];
@@ -147,7 +187,7 @@ async function runSeed() {
         altText: `${prod.name} detalle`,
         order: 1,
         productId: prod.id,
-      })
+      }),
     );
 
     const selectedColors = COLORS.slice(0, 2);
@@ -165,7 +205,7 @@ async function runSeed() {
             priceArs: prod.basePriceArs,
             stock: 10 + (idx % 15),
             productId: prod.id,
-          })
+          }),
         );
       }
     }

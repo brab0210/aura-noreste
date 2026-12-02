@@ -19,7 +19,8 @@ export class LoginDto {
 
   @ApiPropertyOptional({
     default: false,
-    description: 'Extiende la ventana de expiración sujeto a actividad cada 48h',
+    description:
+      'Extiende la ventana de expiración sujeto a actividad cada 48h',
   })
   @IsOptional()
   @IsBoolean()

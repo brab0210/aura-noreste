@@ -14,8 +14,14 @@ export class CatalogController {
   }
 
   @Get('products')
-  @ApiOperation({ summary: 'Listar productos activos con sus variantes e imágenes' })
-  @ApiQuery({ name: 'category', required: false, description: 'Slug de la categoría a filtrar' })
+  @ApiOperation({
+    summary: 'Listar productos activos con sus variantes e imágenes',
+  })
+  @ApiQuery({
+    name: 'category',
+    required: false,
+    description: 'Slug de la categoría a filtrar',
+  })
   getProducts(@Query('category') category?: string) {
     return this.catalogService.findAllProducts(category);
   }

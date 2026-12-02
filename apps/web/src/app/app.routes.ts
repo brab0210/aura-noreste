@@ -7,10 +7,16 @@ import { ForgotPasswordComponent } from './pages/auth/forgot-password.component'
 import { ResetPasswordComponent } from './pages/auth/reset-password.component';
 import { OAuthCallbackComponent } from './pages/auth/oauth-callback.component';
 import { AccountComponent } from './pages/account/account.component';
+import { ProductComponent } from './pages/product/product.component';
+import { CartComponent } from './pages/cart/cart.component';
+import { WishlistComponent } from './pages/wishlist/wishlist.component';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: StorefrontComponent },
+  { path: 'producto/:slug', component: ProductComponent },
+  { path: 'carrito', component: CartComponent },
+  { path: 'favoritos', component: WishlistComponent, canActivate: [authGuard] },
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
   { path: 'verify-email', component: VerifyEmailComponent },

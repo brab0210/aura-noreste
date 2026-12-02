@@ -87,7 +87,9 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 10, ttl: 60000 } })
-  @ApiOperation({ summary: 'Iniciar sesión local y emitir JWT + cookie refresh' })
+  @ApiOperation({
+    summary: 'Iniciar sesión local y emitir JWT + cookie refresh',
+  })
   async login(
     @Body() dto: LoginDto,
     @Req() req: Request,
@@ -103,7 +105,10 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Rotar refresh token (cookie httpOnly) y emitir nuevo access token' })
+  @ApiOperation({
+    summary:
+      'Rotar refresh token (cookie httpOnly) y emitir nuevo access token',
+  })
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -123,10 +128,7 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Cerrar sesión y revocar refresh token' })
-  async logout(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
     await this.authService.logout(rawToken);
     this.clearRefreshCookie(res);
@@ -159,7 +161,9 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Throttle({ default: { limit: 3, ttl: 60000 } })
-  @ApiOperation({ summary: 'Enviar código OTP de verificación de teléfono (mock en dev)' })
+  @ApiOperation({
+    summary: 'Enviar código OTP de verificación de teléfono (mock en dev)',
+  })
   sendPhoneOtp(
     @CurrentUser() user: AuthUserPayload,
     @Body() dto: SendPhoneOtpDto,

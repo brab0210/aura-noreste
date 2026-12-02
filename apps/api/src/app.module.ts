@@ -8,6 +8,9 @@ import { AppService } from './app.service';
 import { CatalogModule } from './catalog/catalog.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
+import { CartModule } from './cart/cart.module';
+import { WishlistModule } from './wishlist/wishlist.module';
+import { PromotionsModule } from './promotions/promotions.module';
 
 @Module({
   imports: [
@@ -29,6 +32,9 @@ import { AuthModule } from './auth/auth.module';
     CatalogModule,
     UsersModule,
     AuthModule,
+    CartModule,
+    WishlistModule,
+    PromotionsModule,
   ],
   controllers: [AppController],
   providers: [
