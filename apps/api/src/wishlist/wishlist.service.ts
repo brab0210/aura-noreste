@@ -8,6 +8,7 @@ import { In, Repository } from 'typeorm';
 import { Wishlist } from './entities/wishlist.entity';
 import { WishlistItem } from './entities/wishlist-item.entity';
 import { Product } from '../catalog/entities/product.entity';
+import { PricingService } from '../promotions/pricing.service';
 import type { AddWishlistItemDto } from './dto/add-wishlist-item.dto';
 
 export interface WishlistLine {
@@ -16,6 +17,9 @@ export interface WishlistLine {
   slug: string;
   imageUrl: string | null;
   basePriceArs: string;
+  /** Precio vigente con la mejor promoción. */
+  finalPriceArs: string;
+  discountPercentage: number;
 }
 
 export interface WishlistView {
@@ -31,6 +35,7 @@ export class WishlistService {
     private readonly itemRepo: Repository<WishlistItem>,
     @InjectRepository(Product)
     private readonly productRepo: Repository<Product>,
+    private readonly pricing: PricingService,
   ) {}
 
   async getOrCreateWishlist(userId: string): Promise<Wishlist> {
@@ -96,6 +101,7 @@ export class WishlistService {
       relations: { images: true },
     });
     const byId = new Map(products.map((p) => [p.id, p]));
+    const promotions = await this.pricing.activePromotions();
 
     return {
       items: (wishlist.items ?? []).flatMap((item): WishlistLine[] => {
@@ -104,6 +110,7 @@ export class WishlistService {
         const image = [...(product.images ?? [])].sort(
           (a, b) => a.order - b.order,
         )[0];
+        const price = this.pricing.priceFor(null, product, promotions);
         return [
           {
             productId: product.id,
@@ -111,6 +118,8 @@ export class WishlistService {
             slug: product.slug,
             imageUrl: image?.url ?? null,
             basePriceArs: product.basePriceArs,
+            finalPriceArs: price.finalPriceArs,
+            discountPercentage: price.discountPercentage,
           },
         ];
       }),

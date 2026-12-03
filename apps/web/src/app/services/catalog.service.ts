@@ -16,6 +16,9 @@ export interface ProductVariant {
   color: string;
   colorCode?: string;
   priceArs: string;
+  /** Precio vigente con la mejor promoción, calculado por el servidor. */
+  finalPriceArs: string;
+  discountPercentage: number;
   stock: number;
 }
 
@@ -32,6 +35,9 @@ export interface Product {
   slug: string;
   description: string;
   basePriceArs: string;
+  /** Precio vigente con la mejor promoción; igual a basePriceArs si no hay promo. */
+  finalPriceArs: string;
+  /** 0 si no hay promoción vigente. */
   discountPercentage: number;
   gender: string;
   isActive: boolean;

@@ -34,10 +34,38 @@ const AppDataSource = new DataSource({
 const PRODUCTS_TO_USE = 4;
 
 const CASES = [
-  { tag: 'OK', size: 'M', color: 'Verde Yerba', colorCode: '#526451', stock: 10, priceOverride: false },
-  { tag: 'LIM', size: 'S', color: 'Verde Yerba', colorCode: '#526451', stock: 1, priceOverride: false },
-  { tag: 'SIN', size: 'L', color: 'Arena', colorCode: '#DCCFBF', stock: 0, priceOverride: false },
-  { tag: 'PRE', size: 'XL', color: 'Carbón', colorCode: '#1F2621', stock: 5, priceOverride: true },
+  {
+    tag: 'OK',
+    size: 'M',
+    color: 'Verde Yerba',
+    colorCode: '#526451',
+    stock: 10,
+    priceOverride: false,
+  },
+  {
+    tag: 'LIM',
+    size: 'S',
+    color: 'Verde Yerba',
+    colorCode: '#526451',
+    stock: 1,
+    priceOverride: false,
+  },
+  {
+    tag: 'SIN',
+    size: 'L',
+    color: 'Arena',
+    colorCode: '#DCCFBF',
+    stock: 0,
+    priceOverride: false,
+  },
+  {
+    tag: 'PRE',
+    size: 'XL',
+    color: 'Carbón',
+    colorCode: '#1F2621',
+    stock: 5,
+    priceOverride: true,
+  },
 ];
 
 async function runCartSeed() {

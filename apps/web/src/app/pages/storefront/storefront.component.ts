@@ -130,7 +130,7 @@ const PAGE_SIZE_OPTIONS = [10, 20, 30] as const;
             <div class="price-row">
               <ng-container *ngIf="product.discountPercentage > 0; else regularPrice">
                 <s class="price-old">{{ displayPrice(product.basePriceArs) }}</s>
-                <strong class="price-new">{{ displayPrice(discountedPrice(product)) }}</strong>
+                <strong class="price-new">{{ displayPrice(product.finalPriceArs) }}</strong>
               </ng-container>
               <ng-template #regularPrice>
                 <strong>{{ displayPrice(product.basePriceArs) }}</strong>
@@ -523,12 +523,6 @@ export class StorefrontComponent implements OnInit {
 
   private showCardFeedback(productId: string, text: string, isError: boolean): void {
     this.cardFeedback = { productId, text, isError };
-  }
-
-  /** Precio con descuento en ARS, redondeado al peso. Sólo para mostrar; el total lo calcula el servidor. */
-  discountedPrice(product: Product): number {
-    const base = parseFloat(product.basePriceArs);
-    return Math.round((base * (100 - product.discountPercentage)) / 100);
   }
 
   get totalPages(): number {

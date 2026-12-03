@@ -34,6 +34,7 @@ export class Product {
   @Column({ type: 'text' })
   description: string;
 
+  /** Precio base editable. Los descuentos viven en `Promotion` y se calculan aparte. */
   @Column({
     name: 'base_price_ars',
     type: 'decimal',
@@ -41,13 +42,6 @@ export class Product {
     scale: 2,
   })
   basePriceArs: string;
-
-  @Column({
-    name: 'discount_percentage',
-    type: 'int',
-    default: 0,
-  })
-  discountPercentage: number;
 
   @Column({
     type: 'enum',
