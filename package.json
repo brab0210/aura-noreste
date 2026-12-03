@@ -12,6 +12,7 @@
     "web:build": "npm run build --prefix apps/web",
     "web:test": "npm run test --prefix apps/web",
     "api:seed": "npm run seed --prefix apps/api",
+    "api:seed:cart": "npm run seed:cart --prefix apps/api",
     "build": "npm run api:build && npm run web:build",
     "test": "npm run api:test",
     "lint": "npm run api:lint"

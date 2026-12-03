@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { rememberReturnUrl, safeReturnUrl } from '../../core/auth/return-url';
 
 @Component({
   selector: 'app-login',
@@ -49,7 +50,7 @@ import { AuthService } from '../../core/auth/auth.service';
         </div>
 
         <p class="footer-note">
-          ¿Todavía no tenés cuenta? <a routerLink="/register" class="inline-link">Registrate acá</a>
+          ¿Todavía no tenés cuenta? <a routerLink="/register" [queryParams]="returnUrl ? { returnUrl } : null" class="inline-link">Registrate acá</a>
         </p>
       </div>
     </section>
@@ -61,6 +62,8 @@ export class LoginComponent implements OnInit {
   keepSignedIn = false;
   submitting = false;
   errorMessage: string | null = null;
+  /** Ruta interna a la que volver tras ingresar (ya validada). */
+  returnUrl: string | null = null;
 
   constructor(
     private readonly authService: AuthService,
@@ -69,6 +72,7 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
     const err = this.route.snapshot.queryParamMap.get('error');
     if (err === 'oauth_failed') {
       this.errorMessage = 'No se pudo completar el acceso con el proveedor externo.';
@@ -83,7 +87,7 @@ export class LoginComponent implements OnInit {
       .subscribe({
         next: () => {
           this.submitting = false;
-          this.router.navigate(['/account']);
+          void this.router.navigateByUrl(this.returnUrl ?? '/account');
         },
         error: (err) => {
           this.submitting = false;
@@ -93,6 +97,7 @@ export class LoginComponent implements OnInit {
   }
 
   oauth(provider: 'google' | 'github'): void {
+    rememberReturnUrl(this.returnUrl);
     this.authService.startOAuth(provider);
   }
 }

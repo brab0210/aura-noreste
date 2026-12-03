@@ -1,12 +1,12 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CatalogService, Product, ProductVariant } from '../../services/catalog.service';
-import { CartService } from '../../core/cart/cart.service';
-import { WishlistService } from '../../core/wishlist/wishlist.service';
-import { AuthService } from '../../core/auth/auth.service';
-import { apiErrorMessage } from '../../core/api-error';
-import { formatArs } from '../../core/money';
+import {Component, OnInit, computed, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {CatalogService, Product, ProductVariant} from '../../services/catalog.service';
+import {CartService} from '../../core/cart/cart.service';
+import {WishlistService} from '../../core/wishlist/wishlist.service';
+import {AuthService} from '../../core/auth/auth.service';
+import {apiErrorMessage} from '../../core/api-error';
+import {formatArs} from '../../core/money';
 
 const MAX_QTY_PER_ADD = 10;
 
@@ -22,7 +22,7 @@ const MAX_QTY_PER_ADD = 10;
 
       <div class="product-layout">
         <div class="gallery">
-          <img *ngIf="p.images?.length" [src]="p.images[0].url" [alt]="p.images[0].altText || p.name" />
+          <img *ngIf="p.images.length" [src]="p.images[0].url" [alt]="p.images[0].altText || p.name" />
         </div>
 
         <div class="details">
@@ -52,12 +52,12 @@ const MAX_QTY_PER_ADD = 10;
           <div class="buy-row">
             <label class="qty">
               Cantidad
-              <select [value]="quantity()" (change)="quantity.set(+$any($event.target).value)" [disabled]="!selected()">
-                <option *ngFor="let n of quantityOptions()" [value]="n">{{ n }}</option>
+              <select (change)="quantity.set(+$any($event.target).value)" [disabled]="quantityOptions().length === 0">
+                <option *ngFor="let n of quantityOptions()" [value]="n" [selected]="n === quantity()">{{ n }}</option>
               </select>
             </label>
 
-            <button type="button" class="primary-button" [disabled]="!selected() || busy()" (click)="addToCart(p)">
+            <button type="button" class="primary-button" [disabled]="quantityOptions().length === 0 || busy()" (click)="addToCart(p)">
               {{ busy() ? 'Agregando…' : 'Agregar a la bolsa' }}
             </button>
 
@@ -72,6 +72,9 @@ const MAX_QTY_PER_ADD = 10;
             </button>
           </div>
 
+          <p *ngIf="selected() && selected()!.stock > 0 && quantityOptions().length === 0" class="low-stock">
+            Ya tenés todas las unidades disponibles en la bolsa.
+          </p>
           <p *ngIf="selected() && selected()!.stock <= 3" class="low-stock">
             Quedan {{ selected()!.stock }} unidades.
           </p>
@@ -140,18 +143,25 @@ export class ProductComponent implements OnInit {
   readonly feedback = signal<string | null>(null);
   readonly error = signal<string | null>(null);
 
+  /** Unidades que todavía se pueden agregar: stock menos lo que ya está en la bolsa. */
+  readonly availableForSelected = computed(() => {
+    const variant = this.selected();
+    if (!variant) return 0;
+    const inCart = this.cart.lines().find(l => l.variantId === variant.id)?.quantity ?? 0;
+    return Math.max(0, variant.stock - inCart);
+  });
+
   readonly quantityOptions = computed(() => {
-    const stock = this.selected()?.stock ?? 0;
-    const max = Math.min(stock, MAX_QTY_PER_ADD);
-    return Array.from({ length: Math.max(max, 1) }, (_, i) => i + 1);
+    const max = Math.min(this.availableForSelected(), MAX_QTY_PER_ADD);
+    return Array.from({length: max}, (_, i) => i + 1);
   });
 
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug') ?? '';
     this.catalog.getProductBySlug(slug).subscribe({
-      next: (product) => {
+      next: product => {
         this.product.set(product);
-        const first = product.variants.find((v) => v.stock > 0) ?? null;
+        const first = product.variants.find(v => v.stock > 0) ?? null;
         this.selected.set(first);
       },
       error: () => this.error.set('not-found'),
@@ -167,11 +177,12 @@ export class ProductComponent implements OnInit {
 
   addToCart(product: Product): void {
     const variant = this.selected();
-    if (!variant) return;
+    const qty = Math.min(this.quantity(), this.availableForSelected());
+    if (!variant || qty < 1) return;
     this.busy.set(true);
     this.feedback.set(null);
     this.error.set(null);
-    this.cart.addItem(variant.id, this.quantity()).subscribe({
+    this.cart.addItem(variant.id, qty).subscribe({
       next: () => {
         this.busy.set(false);
         this.feedback.set(`Agregaste ${product.name} (${variant.size}) a la bolsa.`);
@@ -185,15 +196,9 @@ export class ProductComponent implements OnInit {
 
   toggleFavorite(product: Product): void {
     if (!this.auth.isAuthenticated()) {
-      void this.router.navigate(['/login']);
+      void this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
       return;
     }
-    const request = this.wishlist.has(product.id)
-      ? this.wishlist.remove(product.id)
-      : this.wishlist.add(product.id);
-    request.subscribe({
-      error: (err: unknown) =>
-        this.error.set(apiErrorMessage(err, 'No pudimos actualizar favoritos.')),
-    });
+    this.wishlist.toggle(product.id)?.subscribe({error: (err: unknown) => this.error.set(apiErrorMessage(err, 'No pudimos actualizar favoritos.'))});
   }
 }
