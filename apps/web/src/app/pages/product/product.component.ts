@@ -1,12 +1,12 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CatalogService, Product, ProductVariant } from '../../services/catalog.service';
-import { CartService } from '../../core/cart/cart.service';
-import { WishlistService } from '../../core/wishlist/wishlist.service';
-import { AuthService } from '../../core/auth/auth.service';
-import { apiErrorMessage } from '../../core/api-error';
-import { formatArs } from '../../core/money';
+import {Component, OnInit, computed, inject, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {CatalogService, Product, ProductVariant} from '../../services/catalog.service';
+import {CartService} from '../../core/cart/cart.service';
+import {WishlistService} from '../../core/wishlist/wishlist.service';
+import {AuthService} from '../../core/auth/auth.service';
+import {apiErrorMessage} from '../../core/api-error';
+import {formatArs} from '../../core/money';
 
 const MAX_QTY_PER_ADD = 10;
 
@@ -22,7 +22,7 @@ const MAX_QTY_PER_ADD = 10;
 
       <div class="product-layout">
         <div class="gallery">
-          <img *ngIf="p.images?.length" [src]="p.images[0].url" [alt]="p.images[0].altText || p.name" />
+          <img *ngIf="p.images.length" [src]="p.images[0].url" [alt]="p.images[0].altText || p.name" />
         </div>
 
         <div class="details">
@@ -143,15 +143,15 @@ export class ProductComponent implements OnInit {
   readonly quantityOptions = computed(() => {
     const stock = this.selected()?.stock ?? 0;
     const max = Math.min(stock, MAX_QTY_PER_ADD);
-    return Array.from({ length: Math.max(max, 1) }, (_, i) => i + 1);
+    return Array.from({length: Math.max(max, 1)}, (_, i) => i + 1);
   });
 
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug') ?? '';
     this.catalog.getProductBySlug(slug).subscribe({
-      next: (product) => {
+      next: product => {
         this.product.set(product);
-        const first = product.variants.find((v) => v.stock > 0) ?? null;
+        const first = product.variants.find(v => v.stock > 0) ?? null;
         this.selected.set(first);
       },
       error: () => this.error.set('not-found'),
@@ -185,15 +185,9 @@ export class ProductComponent implements OnInit {
 
   toggleFavorite(product: Product): void {
     if (!this.auth.isAuthenticated()) {
-      void this.router.navigate(['/login']);
+      void this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
       return;
     }
-    const request = this.wishlist.has(product.id)
-      ? this.wishlist.remove(product.id)
-      : this.wishlist.add(product.id);
-    request.subscribe({
-      error: (err: unknown) =>
-        this.error.set(apiErrorMessage(err, 'No pudimos actualizar favoritos.')),
-    });
+    this.wishlist.toggle(product.id)?.subscribe({error: (err: unknown) => this.error.set(apiErrorMessage(err, 'No pudimos actualizar favoritos.'))});
   }
 }

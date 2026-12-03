@@ -5,11 +5,12 @@ import { AuthService } from './core/auth/auth.service';
 import { CartService } from './core/cart/cart.service';
 import { WishlistService } from './core/wishlist/wishlist.service';
 import { formatArs } from './core/money';
+import { UserAvatarComponent } from './shared/user-avatar/user-avatar.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterOutlet],
+  imports: [CommonModule, RouterLink, RouterOutlet, UserAvatarComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   styles: [
@@ -25,6 +26,7 @@ import { formatArs } from './core/money';
       .mini-cart li { display: flex; justify-content: space-between; gap: 8px; }
       .mini-cart .empty, .mini-cart .more { color: var(--color-ink-muted); }
       .mini-cart a.view { color: var(--color-brand-primary); font-weight: 600; }
+      .account-link { display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px 4px 6px; }
     `,
   ],
 })

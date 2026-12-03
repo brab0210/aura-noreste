@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { takeReturnUrl } from '../../core/auth/return-url';
 
 @Component({
   selector: 'app-oauth-callback',
@@ -28,10 +29,11 @@ export class OAuthCallbackComponent implements OnInit {
     const status = this.route.snapshot.queryParamMap.get('status');
     this.authService.refreshToken().subscribe({
       next: (res) => {
+        const returnUrl = takeReturnUrl();
         if (status === 'onboarding' || res.user.needsOnboarding) {
           this.router.navigate(['/account'], { queryParams: { onboarding: '1' } });
         } else {
-          this.router.navigate(['/account']);
+          void this.router.navigateByUrl(returnUrl ?? '/account');
         }
       },
       error: () => {

@@ -18,8 +18,14 @@
         <a routerLink="/register" class="text-button primary">Crear cuenta</a>
       </ng-container>
       <ng-template #loggedActions>
-        <a routerLink="/account" class="text-button">
-          {{ user()?.firstName || user()?.email }}
+        <a routerLink="/account" class="text-button account-link">
+          <app-user-avatar
+            [firstName]="user()?.firstName ?? null"
+            [lastName]="user()?.lastName ?? null"
+            [email]="user()?.email ?? null"
+            [avatarUrl]="user()?.avatarUrl ?? null"
+          />
+          <span>{{ user()?.firstName || user()?.email }}</span>
         </a>
         <button type="button" class="text-button" (click)="logout()">Salir</button>
       </ng-template>
