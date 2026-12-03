@@ -52,12 +52,12 @@ const MAX_QTY_PER_ADD = 10;
           <div class="buy-row">
             <label class="qty">
               Cantidad
-              <select [value]="quantity()" (change)="quantity.set(+$any($event.target).value)" [disabled]="!selected()">
-                <option *ngFor="let n of quantityOptions()" [value]="n">{{ n }}</option>
+              <select (change)="quantity.set(+$any($event.target).value)" [disabled]="quantityOptions().length === 0">
+                <option *ngFor="let n of quantityOptions()" [value]="n" [selected]="n === quantity()">{{ n }}</option>
               </select>
             </label>
 
-            <button type="button" class="primary-button" [disabled]="!selected() || busy()" (click)="addToCart(p)">
+            <button type="button" class="primary-button" [disabled]="quantityOptions().length === 0 || busy()" (click)="addToCart(p)">
               {{ busy() ? 'Agregando…' : 'Agregar a la bolsa' }}
             </button>
 
@@ -72,6 +72,9 @@ const MAX_QTY_PER_ADD = 10;
             </button>
           </div>
 
+          <p *ngIf="selected() && selected()!.stock > 0 && quantityOptions().length === 0" class="low-stock">
+            Ya tenés todas las unidades disponibles en la bolsa.
+          </p>
           <p *ngIf="selected() && selected()!.stock <= 3" class="low-stock">
             Quedan {{ selected()!.stock }} unidades.
           </p>
@@ -140,10 +143,17 @@ export class ProductComponent implements OnInit {
   readonly feedback = signal<string | null>(null);
   readonly error = signal<string | null>(null);
 
+  /** Unidades que todavía se pueden agregar: stock menos lo que ya está en la bolsa. */
+  readonly availableForSelected = computed(() => {
+    const variant = this.selected();
+    if (!variant) return 0;
+    const inCart = this.cart.lines().find(l => l.variantId === variant.id)?.quantity ?? 0;
+    return Math.max(0, variant.stock - inCart);
+  });
+
   readonly quantityOptions = computed(() => {
-    const stock = this.selected()?.stock ?? 0;
-    const max = Math.min(stock, MAX_QTY_PER_ADD);
-    return Array.from({length: Math.max(max, 1)}, (_, i) => i + 1);
+    const max = Math.min(this.availableForSelected(), MAX_QTY_PER_ADD);
+    return Array.from({length: max}, (_, i) => i + 1);
   });
 
   ngOnInit(): void {
@@ -167,11 +177,12 @@ export class ProductComponent implements OnInit {
 
   addToCart(product: Product): void {
     const variant = this.selected();
-    if (!variant) return;
+    const qty = Math.min(this.quantity(), this.availableForSelected());
+    if (!variant || qty < 1) return;
     this.busy.set(true);
     this.feedback.set(null);
     this.error.set(null);
-    this.cart.addItem(variant.id, this.quantity()).subscribe({
+    this.cart.addItem(variant.id, qty).subscribe({
       next: () => {
         this.busy.set(false);
         this.feedback.set(`Agregaste ${product.name} (${variant.size}) a la bolsa.`);

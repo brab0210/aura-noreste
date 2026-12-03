@@ -44,11 +44,10 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
                 <label class="qty">
                   <span class="sr-only">Cantidad de {{ line.productName }}</span>
                   <select
-                    [value]="line.quantity"
                     [disabled]="busy()"
                     (change)="changeQuantity(line, $any($event.target).value)"
                   >
-                    <option *ngFor="let n of quantityOptions" [value]="n">{{ n }}</option>
+                    <option *ngFor="let n of optionsFor(line)" [value]="n" [selected]="n === line.quantity">{{ n }}</option>
                   </select>
                 </label>
                 <button type="button" class="link-button" [disabled]="busy()" (click)="remove(line)">
@@ -154,7 +153,11 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
 export class CartComponent implements OnInit {
   readonly cart = inject(CartService);
   readonly formatArs = formatArs;
-  readonly quantityOptions = Array.from({ length: 10 }, (_, i) => i + 1);
+  /** Hasta el stock de la variante (máx. 10), sin ocultar la cantidad actual del ítem. */
+  optionsFor(line: CartLine): number[] {
+    const max = Math.max(Math.min(line.stock, 10), line.quantity);
+    return Array.from({ length: max }, (_, i) => i + 1);
+  }
 
   couponCode = '';
   readonly isLoading = signal(true);
@@ -214,6 +217,8 @@ export class CartComponent implements OnInit {
       error: (err: unknown) => {
         this.busy.set(false);
         this.error.set(apiErrorMessage(err, fail));
+        // Re-sincroniza las cantidades con el servidor para que los selects vuelvan al valor real.
+        this.cart.load().subscribe({ error: () => {} });
       },
     });
   }
