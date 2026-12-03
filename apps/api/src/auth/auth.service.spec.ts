@@ -26,38 +26,42 @@ describe('AuthService & RolesGuard', () => {
   let verificationRepo: Record<string, jest.Mock>;
   let usersService: Record<string, jest.Mock>;
   let jwtService: Record<string, jest.Mock>;
-  let configService: Partial<ConfigService>;
+  let configService: { get: jest.Mock };
   let phoneProvider: { sendOtp: jest.Mock };
 
   beforeEach(() => {
     userRepo = {
       findOne: jest.fn(),
-      create: jest.fn((v) => v),
-      save: jest.fn(async (v) => ({ id: 'user-1', ...v })),
-      update: jest.fn(async () => ({ affected: 1 })),
+      create: jest.fn((v: unknown) => v),
+      save: jest.fn((v: Record<string, unknown>) =>
+        Promise.resolve({ id: 'user-1', ...v }),
+      ),
+      update: jest.fn(() => Promise.resolve({ affected: 1 })),
     };
     oauthRepo = {
       findOne: jest.fn(),
-      create: jest.fn((v) => v),
-      save: jest.fn(async (v) => v),
+      create: jest.fn((v: unknown) => v),
+      save: jest.fn((v: unknown) => Promise.resolve(v)),
     };
     refreshRepo = {
       findOne: jest.fn(),
-      create: jest.fn((v) => v),
-      save: jest.fn(async (v) => v),
-      update: jest.fn(async () => ({ affected: 1 })),
+      create: jest.fn((v: unknown) => v),
+      save: jest.fn((v: unknown) => Promise.resolve(v)),
+      update: jest.fn(() => Promise.resolve({ affected: 1 })),
     };
     verificationRepo = {
       findOne: jest.fn(),
-      create: jest.fn((v) => v),
-      save: jest.fn(async (v) => v),
+      create: jest.fn((v: unknown) => v),
+      save: jest.fn((v: unknown) => Promise.resolve(v)),
     };
     usersService = {
-      getSafeProfile: jest.fn(async (id: string) => ({
-        id,
-        email: 'lucia@auranoreste.com.ar',
-        role: UserRole.CUSTOMER,
-      })),
+      getSafeProfile: jest.fn((id: string) =>
+        Promise.resolve({
+          id,
+          email: 'lucia@auranoreste.com.ar',
+          role: UserRole.CUSTOMER,
+        }),
+      ),
     };
     jwtService = {
       sign: jest.fn(() => 'signed.jwt.token'),
@@ -70,7 +74,9 @@ describe('AuthService & RolesGuard', () => {
       }),
     };
     phoneProvider = {
-      sendOtp: jest.fn(async () => ({ delivered: true, channel: 'mock-sms' })),
+      sendOtp: jest.fn(() =>
+        Promise.resolve({ delivered: true, channel: 'mock-sms' }),
+      ),
     };
 
     authService = new AuthService(
@@ -80,7 +86,7 @@ describe('AuthService & RolesGuard', () => {
       verificationRepo as never,
       usersService as never,
       jwtService as unknown as JwtService,
-      configService as ConfigService,
+      configService as unknown as ConfigService,
       phoneProvider,
     );
   });
@@ -134,7 +140,7 @@ describe('AuthService & RolesGuard', () => {
       UnauthorizedException,
     );
     expect(refreshRepo.save).toHaveBeenCalledWith(
-      expect.objectContaining({ revokedAt: expect.any(Date) }),
+      expect.objectContaining({ revokedAt: expect.any(Date) as Date }),
     );
   });
 

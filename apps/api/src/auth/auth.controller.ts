@@ -113,7 +113,8 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    const rawToken =
+      (req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined) ?? '';
     try {
       const { auth, rawRefreshToken, expiresAt } =
         await this.authService.refresh(rawToken, this.getSessionMeta(req));
@@ -129,7 +130,7 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Cerrar sesión y revocar refresh token' })
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
+    const rawToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
     await this.authService.logout(rawToken);
     this.clearRefreshCookie(res);
   }

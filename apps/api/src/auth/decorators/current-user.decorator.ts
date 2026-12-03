@@ -8,7 +8,7 @@ export interface AuthUserPayload {
 
 export const CurrentUser = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): AuthUserPayload => {
-    const request = ctx.switchToHttp().getRequest();
+    const request = ctx.switchToHttp().getRequest<{ user: AuthUserPayload }>();
     return request.user;
   },
 );

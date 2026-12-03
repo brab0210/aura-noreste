@@ -13,12 +13,12 @@ export interface PhoneVerificationProvider {
 export class MockPhoneVerificationProvider implements PhoneVerificationProvider {
   private readonly logger = new Logger(MockPhoneVerificationProvider.name);
 
-  async sendOtp(
+  sendOtp(
     phone: string,
     code: string,
   ): Promise<{ delivered: boolean; channel: string }> {
     // En desarrollo no se envían SMS reales; se registra de forma segura para pruebas.
     this.logger.log(`[MOCK SMS] Enviando OTP ${code} al teléfono ${phone}`);
-    return { delivered: true, channel: 'mock-sms' };
+    return Promise.resolve({ delivered: true, channel: 'mock-sms' });
   }
 }
