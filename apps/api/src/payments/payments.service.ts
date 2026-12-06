@@ -355,7 +355,7 @@ export class PaymentsService {
   private frontendUrl(): string {
     return (
       this.config
-        .get<string>('FRONTEND_URL', 'http://localhost:4200')
+        .get<string>('MP_REDIRECT_URL', 'http://localhost:4200')
         .split(',')[0] ?? 'http://localhost:4200'
     ).trim();
   }

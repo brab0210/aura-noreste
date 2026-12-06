@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { CartLine, CartService } from '../../core/cart/cart.service';
 import { apiErrorMessage } from '../../core/api-error';
 import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
@@ -92,11 +93,13 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
             <div class="grand-total"><dt>Total</dt><dd>{{ formatArs(cart.totals().total) }}</dd></div>
           </dl>
 
-          <button type="button" class="primary-button full" disabled
-            [attr.aria-describedby]="'checkout-note'">
-            Continuar al pago
-          </button>
-          <p id="checkout-note" class="muted">El checkout se habilita en el Hito 5.</p>
+          <a class="primary-button full" routerLink="/checkout"
+            [class.disabled]="cart.hasStockIssue()"
+            [attr.aria-disabled]="cart.hasStockIssue()"
+            [attr.tabindex]="cart.hasStockIssue() ? -1 : null">
+            {{ auth.isAuthenticated() ? 'Continuar al pago' : 'Iniciá sesión para pagar' }}
+          </a>
+          <p *ngIf="!auth.isAuthenticated()" class="muted">Tu bolsa se conserva al ingresar.</p>
 
           <p *ngIf="cart.hasStockIssue()" class="stock-warning" role="alert">
             Ajustá las cantidades marcadas antes de continuar.
@@ -133,7 +136,8 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
       .coupon-row { display: flex; gap: 8px; }
       .coupon-row input { flex: 1; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); text-transform: uppercase; }
       .coupon-row button, .primary-button { background: var(--color-brand-primary); color: var(--color-white); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; cursor: pointer; }
-      .primary-button.full { width: 100%; margin-top: 16px; }
+      .primary-button.full { display: block; width: 100%; margin-top: 16px; text-align: center; text-decoration: none; }
+      .primary-button.disabled { opacity: 0.5; pointer-events: none; }
       .primary-button:disabled, .coupon-row button:disabled { opacity: 0.5; cursor: not-allowed; }
       .coupon-applied { font-size: 0.9rem; display: flex; gap: 8px; align-items: center; }
       .totals { margin-top: 16px; display: grid; gap: 8px; }
@@ -152,6 +156,7 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
 })
 export class CartComponent implements OnInit {
   readonly cart = inject(CartService);
+  readonly auth = inject(AuthService);
   readonly formatArs = formatArs;
   /** Hasta el stock de la variante (máx. 10), sin ocultar la cantidad actual del ítem. */
   optionsFor(line: CartLine): number[] {
