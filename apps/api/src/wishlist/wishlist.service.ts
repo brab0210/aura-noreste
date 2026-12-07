@@ -20,6 +20,8 @@ export interface WishlistLine {
   /** Precio vigente con la mejor promoción. */
   finalPriceArs: string;
   discountPercentage: number;
+  /** Falso si ninguna variante tiene stock. */
+  inStock: boolean;
 }
 
 export interface WishlistView {
@@ -98,7 +100,7 @@ export class WishlistService {
 
     const products = await this.productRepo.find({
       where: { id: In(ids) },
-      relations: { images: true },
+      relations: { images: true, variants: true },
     });
     const byId = new Map(products.map((p) => [p.id, p]));
     const promotions = await this.pricing.activePromotions();
@@ -120,6 +122,7 @@ export class WishlistService {
             basePriceArs: product.basePriceArs,
             finalPriceArs: price.finalPriceArs,
             discountPercentage: price.discountPercentage,
+            inStock: (product.variants ?? []).some((v) => v.stock > 0),
           },
         ];
       }),

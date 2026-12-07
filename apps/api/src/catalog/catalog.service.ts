@@ -62,6 +62,7 @@ export class CatalogService {
       where: { slug, isActive: true },
       relations: {
         category: true,
+        brand: true,
         variants: true,
         images: true,
       },

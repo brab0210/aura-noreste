@@ -11,6 +11,7 @@
     "web:dev": "npm run start --prefix apps/web",
     "web:build": "npm run build --prefix apps/web",
     "web:test": "npm run test --prefix apps/web",
+    "api:admin": "npm run admin:grant --prefix apps/api --",
     "api:seed": "npm run seed --prefix apps/api",
     "api:seed:cart": "npm run seed:cart --prefix apps/api",
     "build": "npm run api:build && npm run web:build",

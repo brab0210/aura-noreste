@@ -24,6 +24,7 @@ import { formatArs } from '../../core/money';
         <li class="fav-card" *ngFor="let item of wishlist.items()">
           <a [routerLink]="['/producto', item.slug]" class="fav-image">
             <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.name" />
+            <span *ngIf="!item.inStock" class="sold-out-badge">Sin stock</span>
           </a>
           <div class="fav-info">
             <a [routerLink]="['/producto', item.slug]" class="fav-name">{{ item.name }}</a>
@@ -51,6 +52,8 @@ import { formatArs } from '../../core/money';
       h1 { font-family: var(--font-serif); font-size: 2.2rem; margin-bottom: 24px; }
       .fav-grid { list-style: none; display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
       .fav-image img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-sm); background: var(--color-canvas-subtle); }
+      .fav-image { position: relative; display: block; }
+      .sold-out-badge { position: absolute; bottom: 12px; left: 12px; background: var(--color-ink); color: var(--color-white); font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-sm); }
       .fav-name { font-weight: 600; display: block; margin-top: 8px; }
       .fav-price { color: var(--color-ink-muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
       .price-old { color: var(--color-ink-faint); }

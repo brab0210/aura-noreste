@@ -26,6 +26,6 @@ import { ShippingModule } from '../shipping/shipping.module';
   ],
   controllers: [OrdersController],
   providers: [OrdersService, InventoryService, ReservationExpiryWorker],
-  exports: [OrdersService],
+  exports: [OrdersService, InventoryService],
 })
 export class OrdersModule {}

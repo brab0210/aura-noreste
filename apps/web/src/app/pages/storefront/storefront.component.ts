@@ -115,6 +115,7 @@ const PAGE_SIZE_OPTIONS = [10, 20, 30] as const;
             <span *ngIf="product.discountPercentage > 0" class="badge">
               -{{ product.discountPercentage }}%
             </span>
+            <span *ngIf="availableVariants(product).length === 0" class="sold-out-badge">Sin stock</span>
           </div>
 
           <div class="product-info">
@@ -395,6 +396,11 @@ const PAGE_SIZE_OPTIONS = [10, 20, 30] as const;
       .badge {
         position: absolute; top: 12px; left: 12px;
         background: var(--color-accent-terracota); color: var(--color-white);
+        font-size: 0.75rem; padding: 3px 8px; border-radius: var(--radius-sm); font-weight: 600;
+      }
+      .sold-out-badge {
+        position: absolute; bottom: 12px; left: 12px;
+        background: var(--color-ink); color: var(--color-white);
         font-size: 0.75rem; padding: 3px 8px; border-radius: var(--radius-sm); font-weight: 600;
       }
       .product-info { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; }

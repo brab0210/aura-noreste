@@ -12,6 +12,7 @@ import {
 import { Category } from './category.entity';
 import { ProductVariant } from './product-variant.entity';
 import { ProductImage } from './product-image.entity';
+import { Brand } from './brand.entity';
 
 export enum Gender {
   UNISEX = 'UNISEX',
@@ -72,6 +73,17 @@ export class Product {
   })
   @JoinColumn({ name: 'category_id' })
   category: Category;
+
+  @Column({ name: 'brand_id', type: 'uuid', nullable: true })
+  brandId: string | null;
+
+  @ManyToOne(() => Brand, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'brand_id' })
+  brand: Brand | null;
+
+  /** Borrado lógico: un producto archivado queda despublicado y fuera del listado. */
+  @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
+  archivedAt: Date | null;
 
   @OneToMany(() => ProductVariant, (variant) => variant.product, {
     cascade: true,
