@@ -47,6 +47,7 @@ const MAX_QTY_PER_ADD = 10;
                 class="variant-option"
                 [class.selected]="selected()?.id === v.id"
                 [disabled]="v.stock <= 0"
+                [attr.title]="v.stock <= 0 ? 'Sin stock' : null"
                 [attr.aria-pressed]="selected()?.id === v.id"
                 (click)="select(v)"
               >
@@ -60,12 +61,13 @@ const MAX_QTY_PER_ADD = 10;
             <label class="qty">
               Cantidad
               <select (change)="quantity.set(+$any($event.target).value)" [disabled]="quantityOptions().length === 0">
+                <option *ngIf="quantityOptions().length === 0" selected>–</option>
                 <option *ngFor="let n of quantityOptions()" [value]="n" [selected]="n === quantity()">{{ n }}</option>
               </select>
             </label>
 
             <button type="button" class="primary-button" [disabled]="quantityOptions().length === 0 || busy()" (click)="addToCart(p)">
-              {{ busy() ? 'Agregando…' : 'Agregar a la bolsa' }}
+              {{ busy() ? 'Agregando…' : soldOut(p) ? 'Sin stock' : 'Agregar a la bolsa' }}
             </button>
 
             <button
@@ -151,6 +153,10 @@ export class ProductComponent implements OnInit {
   readonly busy = signal(false);
   readonly feedback = signal<string | null>(null);
   readonly error = signal<string | null>(null);
+
+  soldOut(product: { variants: { stock: number }[] }): boolean {
+    return product.variants.every((v) => v.stock <= 0);
+  }
 
   /** Unidades que todavía se pueden agregar: stock menos lo que ya está en la bolsa. */
   readonly availableForSelected = computed(() => {

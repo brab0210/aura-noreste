@@ -10,6 +10,7 @@ export interface WishlistLine {
   basePriceArs: string;
   finalPriceArs: string;
   discountPercentage: number;
+  inStock: boolean;
 }
 
 export interface WishlistView {

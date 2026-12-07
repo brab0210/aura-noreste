@@ -67,5 +67,53 @@ La API se expone en `http://localhost:3000/api/v1` y Swagger en `http://localhos
   - Página de producto (`/producto/:slug`) con selección de talle y color, cantidad y alta en bolsa.
   - Mini-carrito en el encabezado y página de bolsa (`/carrito`) con cantidades, eliminación, cupón, resumen y progreso a envío gratis (ARS 100.000).
   - Página de favoritos (`/favoritos`, requiere sesión) y corazón en las tarjetas del catálogo.
-- **Pendiente para el Hito 5:** registrar `coupon_usages` al confirmar la compra y habilitar el botón de pago (hoy queda deshabilitado).
+- **Resuelto en el Hito 5:** registro de `coupon_usages` al confirmar la compra y botón de pago habilitado.
 - **Pruebas:** API con 14 tests unitarios (Jest) sobre carrito, promociones y wishlist; web con 7 tests (Karma): 4 sobre `CartService` y 3 sobre `AppComponent`.
+
+### Hito 5 — Checkout, entrega, inventario y pago (Completado en local)
+- **Entidades TypeORM:** `Order`, `OrderItem`, `InventoryReservation`, `Shipment`, `Payment` y `WebhookEvent`.
+- **Órdenes y stock:** `POST /api/v1/checkout` calcula totales en el servidor, es idempotente con el header `Idempotency-Key` y reserva el stock por 10 minutos (`RESERVATION_TTL_MINUTES`). Un worker libera las reservas vencidas. `GET /api/v1/orders`, `GET /api/v1/orders/:id` y `POST /api/v1/orders/:id/cancel`.
+- **Promociones:** descuento porcentual por catálogo, categoría, género o producto. No se acumulan: gana el mayor porcentaje.
+- **Entrega (demo):** `POST /api/v1/shipping/quotes` cotiza por código postal y peso, con envío gratis desde ARS 100.000. `GET /api/v1/pickup-points` lista los puntos de retiro.
+- **Mercado Pago (sandbox):**
+  - `POST /api/v1/payments/preferences` crea la preferencia con el monto de la orden.
+  - `GET /api/v1/payments/return` recibe el retorno y redirige a la web.
+  - `POST /api/v1/orders/:id/payment/sync` confirma el pago consultando al proveedor.
+  - `POST /api/v1/payments/webhook` procesa notificaciones firmadas de forma idempotente.
+- **Frontend Angular:** checkout por pasos (`/checkout`), resultado del pago (`/checkout/resultado`) y pedidos (`/pedidos`, `/pedidos/:id`) con cuenta regresiva de la reserva y seguimiento demo.
+- **Pendiente:** probar webhook con secreto real y pago sin stock; ajustes de despliegue (ver [docs/ROADMAP.md](docs/ROADMAP.md)).
+
+#### Probar un pago en local
+Mercado Pago sólo redirige automáticamente a URLs HTTPS, así que hace falta un túnel hacia la **API**:
+
+1. Ejecutar `ngrok http 3000`.
+2. En `apps/api/.env`, completar `MERCADOPAGO_ACCESS_TOKEN`, `MP_REDIRECT_URL` (URL del túnel) y `MERCADOPAGO_NOTIFICATION_URL` (URL del túnel + `/api/v1/payments/webhook`).
+3. Reiniciar la API y navegar la web por `http://localhost:4200`.
+4. Pagar sin sesión iniciada en una cuenta personal de Mercado Pago, con las [tarjetas de prueba](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/additional-content/your-integrations/test/cards).
+
+### Hito 6 — Administración de catálogo (Completado)
+- **Seguridad:** todos los endpoints `/api/v1/admin/*` exigen sesión y rol `ADMIN`. Cada cambio queda registrado en `admin_audit_logs`.
+- **ABM:** productos, variantes, stock, imágenes, categorías, marcas, colores, talles, cupones y promociones, con slug y SKU únicos.
+- **Reglas:**
+  - Un producto nace en pausa y necesita al menos una variante para publicarse.
+  - Eliminar un producto lo archiva.
+  - Una variante con pedidos no se borra.
+  - El stock no puede ser menor que lo reservado.
+- **Sin stock:** el producto no se pausa solo. La variante agotada queda deshabilitada con el aviso "Sin stock"; si se agotan todas, la tarjeta lo indica y el backoffice lo muestra como "Agotado", con su filtro.
+- **Pausar y archivar:** pausar oculta el producto de la tienda y lo deja en el listado; archivar lo retira también del listado habitual.
+- **Imágenes:** JPG, PNG o WEBP de hasta 5 MB, validadas por contenido y guardadas en `apps/api/uploads` (sólo desarrollo).
+- **Frontend Angular:** backoffice en `/admin`, con layout propio, navegación lateral, guard de rol, filtros, paginación, vista previa y confirmación antes de eliminar.
+- **Pendiente:** almacenamiento persistente de imágenes (Cloudinary o S3) para producción.
+
+#### Habilitar el backoffice en local
+1. Aplicar las migraciones:
+   ```powershell
+   cd apps/api
+   npx typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts
+   cd ../..
+   ```
+2. Dar rol administrador a una cuenta ya registrada:
+   ```powershell
+   npm run api:admin -- usuario@ejemplo.com
+   ```
+3. Reiniciar la API y entrar a `http://localhost:4200/admin`.

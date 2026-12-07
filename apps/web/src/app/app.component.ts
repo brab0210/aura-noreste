@@ -1,6 +1,8 @@
 import { Component, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
 import { CartService } from './core/cart/cart.service';
 import { WishlistService } from './core/wishlist/wishlist.service';
@@ -41,6 +43,14 @@ export class AppComponent {
   readonly user = this.authService.user;
   readonly isAuthenticated = this.authService.isAuthenticated;
   readonly miniCartOpen = signal(false);
+  /** El backoffice usa su propio layout, sin el encabezado de la tienda. */
+  readonly isAdminArea = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => /^\/admin(\/|\?|$)/.test(e.urlAfterRedirects)),
+    ),
+    { initialValue: false },
+  );
 
   constructor() {
     // Carrito y favoritos siguen a la sesión: invitado ↔ usuario.

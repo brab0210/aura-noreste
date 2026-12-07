@@ -498,6 +498,8 @@ Este hito se implementa después de que el recorrido público de compra funcione
 
 **Criterio de salida:** un administrador puede publicar, modificar y despublicar el catálogo e inventario desde la interfaz, sin privilegios disponibles para un cliente.
 
+**Estado:** completado y probado en local. Queda para producción (Hito 8) reemplazar el almacenamiento de imágenes en disco local por Cloudinary o S3.
+
 ### Hito 7 — Calidad, accesibilidad y observabilidad
 
 **Backend**

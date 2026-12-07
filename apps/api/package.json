@@ -8,6 +8,7 @@
   "scripts": {
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts",
     "seed:cart": "ts-node -r tsconfig-paths/register src/database/seed-cart.ts",
+    "admin:grant": "ts-node -r tsconfig-paths/register src/database/make-admin.ts",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

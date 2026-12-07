@@ -1,4 +1,5 @@
 <main class="storefront">
+  <ng-container *ngIf="!isAdminArea()">
   <div class="announcement">
     <span>Envío gratis desde $100.000</span>
     <span>Hasta 6 cuotas sin interés en indumentaria</span>
@@ -11,6 +12,7 @@
       <a routerLink="/" class="nav-link">Catálogo</a>
       <a *ngIf="isAuthenticated()" routerLink="/pedidos" class="nav-link">Mis pedidos</a>
       <a *ngIf="isAuthenticated()" routerLink="/account" class="nav-link">Mi cuenta</a>
+      <a *ngIf="user()?.role === 'ADMIN'" routerLink="/admin" class="nav-link">Administración</a>
     </nav>
 
     <div class="header-actions">
@@ -63,6 +65,7 @@
       </div>
     </div>
   </header>
+  </ng-container>
 
   <router-outlet></router-outlet>
 </main>

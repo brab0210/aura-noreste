@@ -14,7 +14,7 @@ import { CheckoutComponent } from './pages/checkout/checkout.component';
 import { CheckoutResultComponent } from './pages/checkout/checkout-result.component';
 import { OrdersComponent } from './pages/orders/orders.component';
 import { OrderDetailComponent } from './pages/orders/order-detail.component';
-import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: StorefrontComponent },
@@ -32,5 +32,10 @@ export const routes: Routes = [
   { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'oauth/callback', component: OAuthCallbackComponent },
   { path: 'account', component: AccountComponent, canActivate: [authGuard] },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./pages/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];

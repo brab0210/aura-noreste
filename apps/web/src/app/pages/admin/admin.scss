@@ -1,0 +1,30 @@
+h1 { font-family: var(--font-serif); font-size: 2rem; margin-bottom: 16px; }
+h2 { font-family: var(--font-serif); font-size: 1.4rem; margin-bottom: 12px; }
+.bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+.card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.fields { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 12px; }
+label { display: grid; gap: 4px; font-size: 0.82rem; color: var(--color-ink-muted); align-content: start; }
+label.wide { grid-column: 1 / -1; }
+label.check { display: flex; gap: 8px; align-items: center; }
+input:not([type='checkbox']):not([type='file']), select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font: inherit; color: var(--color-ink); background: var(--color-white); }
+td input:not([type='checkbox']), td select { min-width: 80px; }
+:is(input, select, textarea, button, a):focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.danger { color: var(--color-accent-terracota); }
+.muted { color: var(--color-ink-muted); }
+.error-text { color: var(--color-accent-terracota); font-size: 0.8rem; }
+.thumbs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.thumbs figure { width: 140px; display: grid; gap: 6px; }
+.thumbs img, .preview img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-sm); background: var(--color-canvas-subtle); }
+.preview { max-width: 220px; display: grid; gap: 6px; }
+/* Una celda con `display: flex` deja de alinearse con su fila. */
+td.actions { display: table-cell; white-space: nowrap; }
+td.actions > * + * { margin-left: 8px; }
+.icon-button { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-white); color: var(--color-brand-primary); cursor: pointer; vertical-align: middle; }
+.icon-button:hover { background: var(--color-canvas-subtle); }
+.icon-button.danger { color: var(--color-accent-terracota); }
+.icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-button:disabled { opacity: 0.4; cursor: not-allowed; }

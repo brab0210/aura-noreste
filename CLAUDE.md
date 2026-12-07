@@ -59,11 +59,9 @@ README_REINGENIERIA.md # decisiones de producto y datos (referencia)
 
 ## Estado actual
 
-- Hitos 1, 2 y 3: completados.
-- Hito 4 (wishlist, carrito, promociones): **completado** en `feat/hito-4-cart`, pendiente de PR a `develop`.
-- Rama `develop` existe local y está actualizada. Es la base de integración para PRs de features.
-- Hito 4: PR de `feat/hito-4-cart` a `develop`, probar, luego borrar la rama de feature.
-- Pendiente de subir: CLAUDE.md y cambios del Hito 4 se commitean recién al cerrar el hito 4.
+- Hitos 1 a 5: completados e integrados en `develop`.
+- Hito 6 (backoffice): completado en `feat/hito-6-admin`, pendiente de PR a `develop`.
+- Pendientes para pulir (webhook, falta de stock, producción, carrito): ver `docs/ROADMAP.md`.
 
 ## Convenciones
 
