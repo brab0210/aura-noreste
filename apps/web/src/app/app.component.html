@@ -9,6 +9,7 @@
 
     <nav aria-label="Navegación principal">
       <a routerLink="/" class="nav-link">Catálogo</a>
+      <a *ngIf="isAuthenticated()" routerLink="/pedidos" class="nav-link">Mis pedidos</a>
       <a *ngIf="isAuthenticated()" routerLink="/account" class="nav-link">Mi cuenta</a>
     </nav>
 

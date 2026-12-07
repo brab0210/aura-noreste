@@ -7,6 +7,7 @@ import { ProductImage } from './entities/product-image.entity';
 import { ExchangeRate } from './entities/exchange-rate.entity';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
+import { PromotionsModule } from '../promotions/promotions.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { CatalogService } from './catalog.service';
       ProductImage,
       ExchangeRate,
     ]),
+    PromotionsModule,
   ],
   controllers: [CatalogController],
   providers: [CatalogService],

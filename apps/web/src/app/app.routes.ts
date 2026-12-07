@@ -10,12 +10,20 @@ import { AccountComponent } from './pages/account/account.component';
 import { ProductComponent } from './pages/product/product.component';
 import { CartComponent } from './pages/cart/cart.component';
 import { WishlistComponent } from './pages/wishlist/wishlist.component';
+import { CheckoutComponent } from './pages/checkout/checkout.component';
+import { CheckoutResultComponent } from './pages/checkout/checkout-result.component';
+import { OrdersComponent } from './pages/orders/orders.component';
+import { OrderDetailComponent } from './pages/orders/order-detail.component';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: StorefrontComponent },
   { path: 'producto/:slug', component: ProductComponent },
   { path: 'carrito', component: CartComponent },
+  { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] },
+  { path: 'checkout/resultado', component: CheckoutResultComponent, canActivate: [authGuard] },
+  { path: 'pedidos', component: OrdersComponent, canActivate: [authGuard] },
+  { path: 'pedidos/:id', component: OrderDetailComponent, canActivate: [authGuard] },
   { path: 'favoritos', component: WishlistComponent, canActivate: [authGuard] },
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },

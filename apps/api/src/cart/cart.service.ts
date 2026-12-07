@@ -10,6 +10,7 @@ import { CartItem } from './entities/cart-item.entity';
 import { ProductVariant } from '../catalog/entities/product-variant.entity';
 import { Coupon, DiscountType } from '../promotions/entities/coupon.entity';
 import { PromotionsService } from '../promotions/promotions.service';
+import { PricingService } from '../promotions/pricing.service';
 import type { AddCartItemDto } from './dto/add-cart-item.dto';
 import type { UpdateCartItemDto } from './dto/update-cart-item.dto';
 
@@ -53,6 +54,7 @@ export class CartService {
     private readonly variantRepo: Repository<ProductVariant>,
     @InjectRepository(Coupon) private readonly couponRepo: Repository<Coupon>,
     private readonly promotionsService: PromotionsService,
+    private readonly pricing: PricingService,
   ) {}
 
   // ─── Resolve cart ─────────────────────────────────────────────────────────────
@@ -128,7 +130,7 @@ export class CartService {
           cartId: cart.id,
           variantId: variant.id,
           quantity: dto.quantity,
-          priceSnapshot: this.unitPrice(variant),
+          priceSnapshot: await this.unitPrice(variant),
         }),
       );
     }
@@ -212,7 +214,7 @@ export class CartService {
               cartId: userCart.id,
               variantId: variant.id,
               quantity: qty,
-              priceSnapshot: this.unitPrice(variant),
+              priceSnapshot: await this.unitPrice(variant),
             }),
           );
         }
@@ -260,18 +262,24 @@ export class CartService {
   /** Reloads the cart (with items) and computes totals on the server. */
   private async respond(cartId: string): Promise<CartResponse> {
     const cart = await this.cartRepo.findOneOrFail({ where: { id: cartId } });
+    const variants = await this.loadVariants(cart);
+    await this.refreshPrices(cart, variants);
     const totals = await this.calculateTotals(cart);
-    const lines = await this.buildLines(cart);
+    const lines = this.buildLines(cart, variants);
     return { cart, lines, totals };
   }
 
-  private async buildLines(cart: Cart): Promise<CartLine[]> {
+  private async loadVariants(cart: Cart): Promise<ProductVariant[]> {
     if (!cart.items?.length) return [];
-
-    const variants = await this.variantRepo.find({
+    return this.variantRepo.find({
       where: { id: In(cart.items.map((i) => i.variantId)) },
       relations: { product: { images: true } },
     });
+  }
+
+  private buildLines(cart: Cart, variants: ProductVariant[]): CartLine[] {
+    if (!cart.items?.length) return [];
+
     const byId = new Map(variants.map((v) => [v.id, v]));
 
     return cart.items.flatMap((item): CartLine[] => {
@@ -311,9 +319,38 @@ export class CartService {
     return variant;
   }
 
-  /** Precio efectivo ARS: precio propio de la variante o precio base del producto. */
-  private unitPrice(variant: ProductVariant): string {
-    return variant.priceArs ?? variant.product.basePriceArs;
+  /** Precio vigente en ARS: precio de la variante o base del producto, con la mejor promoción. */
+  private async unitPrice(variant: ProductVariant): Promise<string> {
+    const promotions = await this.pricing.activePromotions();
+    return this.pricing.priceFor(variant, variant.product, promotions)
+      .finalPriceArs;
+  }
+
+  /**
+   * Alinea el precio de cada ítem con el vigente (cambió una promoción o el
+   * precio base) para que carrito y checkout nunca muestren un precio viejo.
+   */
+  private async refreshPrices(
+    cart: Cart,
+    variants: ProductVariant[],
+  ): Promise<void> {
+    if (!cart.items?.length || variants.length === 0) return;
+    const byId = new Map(variants.map((v) => [v.id, v]));
+    const promotions = await this.pricing.activePromotions();
+
+    for (const item of cart.items) {
+      const variant = byId.get(item.variantId);
+      if (!variant) continue;
+      const current = this.pricing.priceFor(
+        variant,
+        variant.product,
+        promotions,
+      ).finalPriceArs;
+      if (item.priceSnapshot !== current) {
+        item.priceSnapshot = current;
+        await this.itemRepo.save(item);
+      }
+    }
   }
 
   private calcSubtotal(cart: Cart): number {

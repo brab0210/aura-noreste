@@ -4,6 +4,10 @@ import { Product, Gender } from '../catalog/entities/product.entity';
 import { ProductVariant } from '../catalog/entities/product-variant.entity';
 import { ProductImage } from '../catalog/entities/product-image.entity';
 import { ExchangeRate } from '../catalog/entities/exchange-rate.entity';
+import {
+  Promotion,
+  PromotionScope,
+} from '../promotions/entities/promotion.entity';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
@@ -19,7 +23,14 @@ const AppDataSource = new DataSource({
   type: 'postgres',
   url: dbUrl,
   ssl: { rejectUnauthorized: false },
-  entities: [Category, Product, ProductVariant, ProductImage, ExchangeRate],
+  entities: [
+    Category,
+    Product,
+    ProductVariant,
+    ProductImage,
+    ExchangeRate,
+    Promotion,
+  ],
   synchronize: true,
 });
 
@@ -92,6 +103,26 @@ async function runSeed() {
   }
   console.log(`Categorías listas: ${Object.keys(savedCategories).length}`);
 
+  // 2b. Promociones demo (sólo si todavía no hay ninguna)
+  const promotionRepo = AppDataSource.getRepository(Promotion);
+  if ((await promotionRepo.count()) === 0) {
+    await promotionRepo.save([
+      promotionRepo.create({
+        name: 'Otoño en remeras',
+        discountPercentage: 15,
+        scope: PromotionScope.CATEGORY,
+        categoryId: savedCategories['remeras'].id,
+      }),
+      promotionRepo.create({
+        name: 'Semana mujer',
+        discountPercentage: 10,
+        scope: PromotionScope.GENDER,
+        gender: Gender.WOMEN,
+      }),
+    ]);
+    console.log('Promociones demo creadas.');
+  }
+
   // 3. Generar 52 productos
   const currentCount = await productRepo.count();
   console.log(`Productos existentes en base: ${currentCount}`);
@@ -143,7 +174,6 @@ async function runSeed() {
           i * 4500 +
           (slug === 'vestidos' || slug === 'camisas' ? 25000 : 0),
       );
-      const discount = i % 4 === 0 ? 15 : 0;
       const gender =
         i % 2 === 0 ? Gender.WOMEN : i % 3 === 0 ? Gender.MEN : Gender.UNISEX;
 
@@ -152,7 +182,6 @@ async function runSeed() {
         slug: prodSlug,
         description: `Prenda diseñada con fibras naturales y acabados cuidados. Perfecta para combinar con la línea ${category.name} de Aura Noreste.`,
         basePriceArs: basePrice.toFixed(2),
-        discountPercentage: discount,
         gender,
         isActive: true,
         isFeatured: i < 3,

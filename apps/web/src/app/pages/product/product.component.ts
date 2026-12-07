@@ -28,7 +28,14 @@ const MAX_QTY_PER_ADD = 10;
         <div class="details">
           <p class="category">{{ p.category.name || 'Indumentaria' }}</p>
           <h1>{{ p.name }}</h1>
-          <p class="price">{{ formatArs(p.basePriceArs) }}</p>
+          <p class="price">
+            <ng-container *ngIf="p.discountPercentage > 0; else regularPrice">
+              <s class="price-old">{{ formatArs(p.basePriceArs) }}</s>
+              <span class="price-new">{{ formatArs(p.finalPriceArs) }}</span>
+              <span class="discount-tag">-{{ p.discountPercentage }}%</span>
+            </ng-container>
+            <ng-template #regularPrice>{{ formatArs(p.basePriceArs) }}</ng-template>
+          </p>
           <p class="description">{{ p.description }}</p>
 
           <fieldset class="variants">
@@ -103,7 +110,9 @@ const MAX_QTY_PER_ADD = 10;
       .gallery img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-md); background: var(--color-canvas-subtle); }
       .category { color: var(--color-ink-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
       h1 { font-family: var(--font-serif); font-size: 2.2rem; margin: 4px 0 8px; }
-      .price { font-size: 1.3rem; font-weight: 600; }
+      .price { font-size: 1.3rem; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+      .price-old { color: var(--color-ink-faint); font-size: 1rem; font-weight: 400; }
+      .discount-tag { background: var(--color-accent-terracota); color: var(--color-white); font-size: 0.75rem; font-weight: 600; padding: 3px 8px; border-radius: var(--radius-sm); }
       .description { margin: 16px 0 24px; color: var(--color-ink-muted); }
       .variants { border: 0; margin-bottom: 24px; }
       .variants legend { font-weight: 600; margin-bottom: 8px; }

@@ -27,7 +27,14 @@ import { formatArs } from '../../core/money';
           </a>
           <div class="fav-info">
             <a [routerLink]="['/producto', item.slug]" class="fav-name">{{ item.name }}</a>
-            <p class="fav-price">{{ formatArs(item.basePriceArs) }}</p>
+            <p class="fav-price">
+              <ng-container *ngIf="item.discountPercentage > 0; else regularPrice">
+                <s class="price-old">{{ formatArs(item.basePriceArs) }}</s>
+                <strong class="price-new">{{ formatArs(item.finalPriceArs) }}</strong>
+                <span class="discount-tag">-{{ item.discountPercentage }}%</span>
+              </ng-container>
+              <ng-template #regularPrice>{{ formatArs(item.basePriceArs) }}</ng-template>
+            </p>
             <button type="button" class="link-button" [disabled]="busy()" (click)="remove(item)">
               Quitar de favoritos
             </button>
@@ -45,7 +52,10 @@ import { formatArs } from '../../core/money';
       .fav-grid { list-style: none; display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
       .fav-image img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-sm); background: var(--color-canvas-subtle); }
       .fav-name { font-weight: 600; display: block; margin-top: 8px; }
-      .fav-price { color: var(--color-ink-muted); font-size: 0.9rem; }
+      .fav-price { color: var(--color-ink-muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+      .price-old { color: var(--color-ink-faint); }
+      .price-new { color: var(--color-ink); font-size: 1rem; }
+      .discount-tag { background: var(--color-accent-terracota); color: var(--color-white); font-size: 0.7rem; font-weight: 600; padding: 2px 6px; border-radius: var(--radius-sm); }
       .link-button { background: none; border: 0; color: var(--color-brand-primary); text-decoration: underline; cursor: pointer; padding: 0; font-size: 0.85rem; }
       .primary-button { display: inline-block; background: var(--color-brand-primary); color: var(--color-white); border-radius: var(--radius-sm); padding: 10px 16px; }
       .state-message { text-align: center; padding: 48px 0; color: var(--color-ink-muted); }

@@ -6,6 +6,11 @@ jest.mock('@nestjs/typeorm', () => ({
 }));
 
 import { CartService } from './cart.service';
+import { PricingService } from '../promotions/pricing.service';
+import {
+  Promotion,
+  PromotionScope,
+} from '../promotions/entities/promotion.entity';
 import { ProductVariant } from '../catalog/entities/product-variant.entity';
 import { DiscountType } from '../promotions/entities/coupon.entity';
 
@@ -33,6 +38,7 @@ describe('CartService', () => {
   let variantRepo: { findOne: Mock; find: Mock };
   let couponRepo: { findOne: Mock };
   let promotions: { validateCoupon: Mock };
+  let promotionRepo: { find: Mock };
 
   beforeEach(() => {
     cartRepo = {
@@ -53,6 +59,7 @@ describe('CartService', () => {
     };
     couponRepo = { findOne: jest.fn() };
     promotions = { validateCoupon: jest.fn() };
+    promotionRepo = { find: jest.fn(() => Promise.resolve([])) };
 
     service = new CartService(
       cartRepo as never,
@@ -60,6 +67,7 @@ describe('CartService', () => {
       variantRepo as never,
       couponRepo as never,
       promotions as never,
+      new PricingService(promotionRepo as never),
     );
   });
 
@@ -138,6 +146,76 @@ describe('CartService', () => {
     });
   });
 
+  describe('precios con promociones', () => {
+    const allPromo = (pct: number) =>
+      ({
+        isActive: true,
+        startsAt: null,
+        endsAt: null,
+        scope: PromotionScope.ALL,
+        discountPercentage: pct,
+      }) as Promotion;
+
+    it('agrega al carrito con el precio promocional', async () => {
+      promotionRepo.find.mockResolvedValue([allPromo(20)]);
+      cartRepo.findOne.mockResolvedValueOnce({ id: 'cart-1', items: [] });
+      cartRepo.findOneOrFail.mockResolvedValueOnce({ id: 'cart-1', items: [] });
+      variantRepo.findOne.mockResolvedValueOnce(makeVariant());
+
+      await service.addItem('user-1', null, { variantId: 'v1', quantity: 1 });
+
+      expect(itemRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({ priceSnapshot: '800.00' }),
+      );
+    });
+
+    it('actualiza el precio de un ítem cuando cambia la promoción', async () => {
+      promotionRepo.find.mockResolvedValue([allPromo(50)]);
+      const item = {
+        id: 'i1',
+        variantId: 'v1',
+        quantity: 2,
+        priceSnapshot: '1000.00',
+      };
+      cartRepo.findOne.mockResolvedValueOnce({ id: 'cart-1', items: [item] });
+      cartRepo.findOneOrFail.mockResolvedValueOnce({
+        id: 'cart-1',
+        items: [item],
+        couponCode: null,
+      });
+      variantRepo.find.mockResolvedValue([makeVariant()]);
+
+      const result = await service.getCart('user-1', null);
+
+      expect(itemRepo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ priceSnapshot: '500.00' }),
+      );
+      expect(result.totals.subtotal).toBe('1000.00');
+    });
+
+    it('al sacar la promoción el ítem vuelve al precio base', async () => {
+      promotionRepo.find.mockResolvedValue([]);
+      const item = {
+        id: 'i1',
+        variantId: 'v1',
+        quantity: 2,
+        priceSnapshot: '500.00',
+      };
+      cartRepo.findOne.mockResolvedValueOnce({ id: 'cart-1', items: [item] });
+      cartRepo.findOneOrFail.mockResolvedValueOnce({
+        id: 'cart-1',
+        items: [item],
+        couponCode: null,
+      });
+      variantRepo.find.mockResolvedValue([makeVariant()]);
+
+      const result = await service.getCart('user-1', null);
+
+      expect(item.priceSnapshot).toBe('1000.00');
+      expect(result.totals.subtotal).toBe('2000.00');
+    });
+  });
+
   describe('applyCoupon', () => {
     it('delega la validación del cupón a PromotionsService con el subtotal real', async () => {
       cartRepo.findOne.mockResolvedValueOnce({
@@ -213,7 +291,13 @@ describe('CartService', () => {
           size: 'M',
           color: 'Arena',
           stock: 2,
-          product: { id: 'p1', name: 'Remera', slug: 'remera', images: [] },
+          product: {
+            id: 'p1',
+            name: 'Remera',
+            slug: 'remera',
+            basePriceArs: '1000.00',
+            images: [],
+          },
         },
       ]);
 

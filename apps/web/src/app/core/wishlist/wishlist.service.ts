@@ -8,6 +8,8 @@ export interface WishlistLine {
   slug: string;
   imageUrl: string | null;
   basePriceArs: string;
+  finalPriceArs: string;
+  discountPercentage: number;
 }
 
 export interface WishlistView {
