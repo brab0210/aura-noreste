@@ -101,7 +101,7 @@ export class PaymentsService {
     }
 
     const units = order.items.reduce((acc, i) => acc + i.quantity, 0);
-    const resultUrl = `${this.frontendUrl()}/checkout/resultado?orderId=${order.id}`;
+    const resultUrl = this.returnBaseUrl(order.id);
     const preference = await this.mercadoPago.createPreference({
       orderId: order.id,
       title: `Pedido Aura Noreste #${order.id.slice(0, 8)}`,
@@ -352,11 +352,29 @@ export class PaymentsService {
     };
   }
 
+  /**
+   * URL a la que vuelve Mercado Pago. Con `MP_REDIRECT_URL` (URL HTTPS pública de
+   * la API) pasa por `/payments/return`; sin ella va directo a la web.
+   */
+  private returnBaseUrl(orderId: string): string {
+    const publicApiUrl = this.config.get<string>('MP_REDIRECT_URL')?.trim();
+    return publicApiUrl
+      ? `${publicApiUrl.replace(/\/+$/, '')}/api/v1/payments/return?orderId=${orderId}`
+      : `${this.frontendUrl()}/checkout/resultado?orderId=${orderId}`;
+  }
+
+  /** Página de resultado en la web, donde vive la sesión del comprador. */
+  resultPageUrl(orderId: string, result: string | undefined): string {
+    const url = `${this.frontendUrl()}/checkout/resultado?orderId=${orderId}`;
+    return result && ['success', 'pending', 'failure'].includes(result)
+      ? `${url}&result=${result}`
+      : url;
+  }
+
   private frontendUrl(): string {
-    return (
-      this.config
-        .get<string>('MP_REDIRECT_URL', 'http://localhost:4200')
-        .split(',')[0] ?? 'http://localhost:4200'
-    ).trim();
+    return this.config
+      .get<string>('FRONTEND_URL', 'http://localhost:4200')
+      .split(',')[0]
+      .trim();
   }
 }

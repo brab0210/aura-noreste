@@ -3,7 +3,6 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import { jest } from '@jest/globals';
 
 // @nestjs/typeorm es ESM y Jest (CJS) no lo carga; los tests son unitarios y no usan DI.
 jest.mock('@nestjs/typeorm', () => ({

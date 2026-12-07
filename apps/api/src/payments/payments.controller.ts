@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Headers,
   HttpCode,
   HttpStatus,
@@ -8,6 +9,7 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Redirect,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -57,6 +59,20 @@ export class PaymentsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.paymentsService.syncOrderPayment(user, id);
+  }
+
+  @Get('payments/return')
+  @Redirect()
+  @ApiOperation({
+    summary: 'Retorno desde Mercado Pago: redirige a la página de resultado',
+    description:
+      'No cambia estados. El destino sale de la configuración del servidor.',
+  })
+  paymentReturn(
+    @Query('orderId', ParseUUIDPipe) orderId: string,
+    @Query('result') result?: string,
+  ) {
+    return { url: this.paymentsService.resultPageUrl(orderId, result) };
   }
 
   @Post('payments/webhook')

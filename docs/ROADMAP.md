@@ -472,6 +472,13 @@ Este roadmap está escrito para que se pueda retomar el trabajo en otra conversa
 
 **Criterio de salida:** desde carrito hasta orden pagada sandbox funciona incluso frente a reintentos de webhook y faltante de stock.
 
+**Estado:** Hito 5 cerrado en local (flujo feliz con retorno desde Mercado Pago validado). Pendiente para pulir al final del Hito 5:
+
+- Webhook: configurar `MERCADOPAGO_WEBHOOK_SECRET` y probar notificaciones reales, incluidas repetidas.
+- Faltante de stock: probar pago aprobado con reserva vencida o sin stock (verificar `requiresRefund`).
+- Producción (Render/Vercel): `MP_REDIRECT_URL`, `MERCADOPAGO_NOTIFICATION_URL`, cookie de refresh `sameSite: 'none'; secure` y URL de API sin hardcodear en el front.
+- Carrito: pulido de la vuelta de rosca pendiente.
+
 ### Hito 6 — Administración de catálogo (posterior al flujo de compra)
 
 Este hito se implementa después de que el recorrido público de compra funcione. No es un panel de métricas: es el backoffice necesario para que un administrador maneje el catálogo sin editar la base de datos.

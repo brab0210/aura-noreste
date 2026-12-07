@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CartService } from '../../core/cart/cart.service';
 import { CheckoutService, PaymentSync } from '../../core/checkout/checkout.service';
 
@@ -8,6 +8,7 @@ type Outcome = 'checking' | 'approved' | 'pending' | 'rejected' | 'cancelled' | 
 
 const POLL_INTERVAL_MS = 5000;
 const MAX_POLLS = 6;
+const REDIRECT_DELAY_MS = 4000;
 
 /**
  * Pantalla de retorno de Mercado Pago. El resultado se decide consultando al
@@ -28,6 +29,7 @@ const MAX_POLLS = 6;
         <div *ngSwitchCase="'approved'" class="card ok">
           <h1>¡Pago aprobado!</h1>
           <p>Recibimos tu pago y ya estamos preparando tu pedido.</p>
+          <p class="muted">En unos segundos te llevamos a Mis pedidos.</p>
           <ng-container *ngTemplateOutlet="actions"></ng-container>
         </div>
 
@@ -84,6 +86,7 @@ const MAX_POLLS = 6;
 })
 export class CheckoutResultComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly checkout = inject(CheckoutService);
   private readonly cart = inject(CartService);
 
@@ -95,6 +98,7 @@ export class CheckoutResultComponent implements OnInit, OnDestroy {
   private hint: string | null = null;
   private pollCount = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private redirectTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
@@ -111,6 +115,7 @@ export class CheckoutResultComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.timer) clearTimeout(this.timer);
+    if (this.redirectTimer) clearTimeout(this.redirectTimer);
   }
 
   check(): void {
@@ -137,6 +142,10 @@ export class CheckoutResultComponent implements OnInit, OnDestroy {
         this.outcome.set('approved');
         // La orden pagada vacía la bolsa en el servidor: se refleja en el encabezado.
         this.cart.load().subscribe({ error: () => this.cart.reset() });
+        this.redirectTimer = setTimeout(
+          () => void this.router.navigate(['/pedidos']),
+          REDIRECT_DELAY_MS,
+        );
         return;
       case 'CANCELLED':
       case 'EXPIRED':
