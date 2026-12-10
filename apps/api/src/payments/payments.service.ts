@@ -25,6 +25,7 @@ import {
   type MercadoPagoPayment,
 } from './mercadopago.client';
 import { verifyMercadoPagoSignature } from './webhook-signature';
+import { AlertsService } from '../observability/alerts.service';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -68,6 +69,7 @@ export class PaymentsService {
     private readonly orders: OrdersService,
     private readonly mercadoPago: MercadoPagoClient,
     private readonly config: ConfigService,
+    private readonly alerts: AlertsService,
   ) {}
 
   // ─── Preferencia de pago ─────────────────────────────────────────────────────
@@ -210,6 +212,11 @@ export class PaymentsService {
         WebhookEventStatus.FAILED,
         err instanceof Error ? err.message : String(err),
       );
+      await this.alerts.notify('webhook-processing-failed', {
+        eventKey,
+        dataId,
+        error: err instanceof Error ? err.message : String(err),
+      });
       throw err; // 5xx para que Mercado Pago reintente
     }
   }
@@ -287,6 +294,13 @@ export class PaymentsService {
       this.logger.error(
         `Pago ${providerPaymentId} no coincide con la orden ${orderId}: requiere revisión`,
       );
+      if (payment.requiresRefund) {
+        await this.alerts.notify('payment-requires-refund', {
+          orderId,
+          providerPaymentId,
+          reason: 'AMOUNT_MISMATCH',
+        });
+      }
     }
 
     try {
@@ -326,6 +340,11 @@ export class PaymentsService {
         this.logger.error(
           `Pago ${payment.providerPaymentId} aprobado pero la orden ${payment.orderId} no pudo confirmarse: ${err.message}. Requiere devolución`,
         );
+        await this.alerts.notify('payment-requires-refund', {
+          orderId: payment.orderId,
+          providerPaymentId: payment.providerPaymentId,
+          reason: err.message,
+        });
         return;
       }
       throw err;

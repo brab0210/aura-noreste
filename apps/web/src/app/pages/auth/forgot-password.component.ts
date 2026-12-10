@@ -15,8 +15,8 @@ import { AuthService } from '../../core/auth/auth.service';
         <h1>Restablecer contraseña</h1>
         <p class="subtitle">Te enviaremos un token de un solo uso para definir una nueva clave.</p>
 
-        <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
-        <div *ngIf="successMessage" class="alert success">
+        <div *ngIf="errorMessage" class="alert error" role="alert">{{ errorMessage }}</div>
+        <div *ngIf="successMessage" class="alert success" role="status">
           <p>{{ successMessage }}</p>
           <p *ngIf="devResetToken" class="dev-token">
             Token dev: <code>{{ devResetToken }}</code>

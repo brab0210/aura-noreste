@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE } from '../api-base';
 
 export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'CANCELLED' | 'EXPIRED';
 export type DeliveryMethod = 'DELIVERY' | 'PICKUP';
@@ -107,7 +108,7 @@ export interface PaymentSync {
 @Injectable({ providedIn: 'root' })
 export class CheckoutService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:3000/api/v1';
+  private readonly apiUrl = API_BASE;
 
   pickupPoints(): Observable<PickupPoint[]> {
     return this.http.get<PickupPoint[]>(`${this.apiUrl}/pickup-points`);

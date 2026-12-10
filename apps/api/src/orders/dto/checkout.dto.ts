@@ -12,32 +12,38 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { DeliveryMethod } from '../order.enums';
+import { SanitizeText } from '../../common/sanitize';
 
 export class CheckoutAddressDto {
   @ApiProperty({ example: 'Av. Corrientes' })
   @IsString()
   @Length(1, 180)
+  @SanitizeText()
   street: string;
 
   @ApiProperty({ example: '1500' })
   @IsString()
   @Length(1, 30)
+  @SanitizeText()
   number: string;
 
   @ApiPropertyOptional({ example: '2B' })
   @IsOptional()
   @IsString()
   @MaxLength(60)
+  @SanitizeText()
   apartment?: string;
 
   @ApiProperty({ example: 'Posadas' })
   @IsString()
   @Length(1, 100)
+  @SanitizeText()
   city: string;
 
   @ApiProperty({ example: 'Misiones' })
   @IsString()
   @Length(1, 100)
+  @SanitizeText()
   province: string;
 
   @ApiProperty({ example: '3300' })
@@ -59,6 +65,7 @@ export class CheckoutDto {
   @ApiProperty({ example: 'Ana Pérez' })
   @IsString()
   @Length(2, 160)
+  @SanitizeText()
   contactName: string;
 
   @ApiProperty({ example: '+54 3764 123456' })

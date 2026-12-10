@@ -7,12 +7,13 @@ import {
   MessageResponse,
   UserProfile,
 } from './auth.models';
+import { API_BASE } from '../api-base';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  readonly apiBase = 'http://localhost:3000/api/v1';
+  readonly apiBase = API_BASE;
 
   // Access token únicamente en memoria (nunca en localStorage)
   private readonly _accessToken = signal<string | null>(null);

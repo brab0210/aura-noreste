@@ -15,8 +15,8 @@ import { AuthService } from '../../core/auth/auth.service';
         <h1>Nueva contraseña</h1>
         <p class="subtitle">Elegí una nueva contraseña de al menos 8 caracteres.</p>
 
-        <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
-        <div *ngIf="successMessage" class="alert success">{{ successMessage }}</div>
+        <div *ngIf="errorMessage" class="alert error" role="alert">{{ errorMessage }}</div>
+        <div *ngIf="successMessage" class="alert success" role="status">{{ successMessage }}</div>
 
         <form (ngSubmit)="onSubmit()" class="auth-form">
           <label>

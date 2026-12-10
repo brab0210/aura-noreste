@@ -1,98 +1,79 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Aura Noreste — API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST del e-commerce (NestJS 11+, TypeORM, PostgreSQL en Neon). Prefijo global `/api/v1`; documentación interactiva en `http://localhost:3000/docs` (Swagger).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Puesta en marcha
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
+```powershell
+cd apps/api
+copy .env.example .env   # completar con valores propios; nunca commitear .env
+npm install
+npm run start:dev
 ```
 
-## Compile and run the project
+Desde la raíz del monorepo: `npm run api:dev`.
 
-```bash
-# development
-$ npm run start
+| Comando | Qué hace |
+| --- | --- |
+| `npm run start:dev` | API con recarga en `http://localhost:3000/api/v1` |
+| `npm test` | Tests unitarios (Jest, sin base de datos) |
+| `npm run test:int` | Tests de integración contra la base de test (ver abajo) |
+| `npm run lint` | ESLint + Prettier |
+| `npm run build` | Compila a `dist/` |
+| `npm run seed` | Seed idempotente del catálogo (usa `DATABASE_URL`) |
+| `npm run admin:grant -- email` | Da rol `ADMIN` a una cuenta existente |
 
-# watch mode
-$ npm run start:dev
+## Módulos
 
-# production mode
-$ npm run start:prod
-```
+| Módulo | Responsabilidad |
+| --- | --- |
+| `auth` | Registro, login, JWT de acceso + refresh rotativo en cookie `httpOnly`, OAuth Google/GitHub, OTP, guards |
+| `users` | Perfil (`/users/me`) y direcciones |
+| `catalog` | Categorías, productos, variantes, imágenes, cotización BNA |
+| `cart`, `wishlist`, `promotions` | Carrito invitado/usuario, favoritos, cupones y promociones. Totales en centavos enteros |
+| `orders` | Checkout idempotente, reservas de stock (10 min) y worker de vencimientos |
+| `payments` | Mercado Pago: preferencia, retorno, webhook firmado e idempotente |
+| `shipping` | Cotizador demo y puntos de retiro |
+| `admin` | Backoffice (rol `ADMIN`), auditoría de escrituras, carga de imágenes |
+| `observability` | `GET /health`, log de requests con `X-Request-Id` y alertas |
 
-## Run tests
+## Tests
 
-```bash
-# unit tests
-$ npm run test
+### Unitarios (`npm test`)
 
-# e2e tests
-$ npm run test:e2e
+`src/**/*.spec.ts`. No tocan red ni base: los repositorios y clientes externos se reemplazan por dobles.
 
-# test coverage
-$ npm run test:cov
-```
+### Integración (`npm run test:int`)
 
-## Deployment
+`test/integration/*.int-spec.ts`. Levantan la aplicación completa, con la misma configuración que `main.ts` (`src/app.setup.ts`), y la ejercitan por HTTP con Supertest contra **PostgreSQL real**. Mercado Pago se reemplaza por un doble controlado por cada test; las firmas del webhook se generan con el algoritmo real.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+| Archivo | Cubre |
+| --- | --- |
+| `auth.int-spec.ts` | Registro, verificación, login, rotación y revocación del refresh, logout, whitelist de campos |
+| `permissions.int-spec.ts` | 401/403 en `/admin/*`, auditoría de escrituras, JWT adulterado |
+| `cart-coupon.int-spec.ts` | Precio del servidor, stock, cupones (vigencia, mínimo, usos, fijo/porcentual) |
+| `checkout-webhook.int-spec.ts` | Reserva, idempotencia, sobreventa y concurrencia, webhook firmado, pago con monto distinto, reintentos sin doble descuento, uso de cupón, órdenes ajenas |
+| `health.int-spec.ts` | Health con DB, `X-Request-Id`, límite de tamaño del cuerpo |
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+**Base de test (branch de Neon):** cada archivo **borra y recrea el esquema**, así que la base tiene que ser exclusiva para tests.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+1. En la consola de Neon, crear un branch `test` desde `main`.
+2. Copiar su connection string a `DATABASE_URL_TEST` en `apps/api/.env`.
+3. Correr `npm run test:int`.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Si `DATABASE_URL_TEST` falta o coincide con `DATABASE_URL`, la suite se detiene antes de conectarse. En CI, la variable sale del secreto `DATABASE_URL_TEST` del repositorio; sin ese secreto, el job se omite con un aviso.
 
-## Resources
+> `@nestjs/config`, `@nestjs/typeorm`, `@nestjs/jwt` y `@nestjs/passport` se publican como ESM puro. `test/jest-integration.json` los transpila con ts-jest, y `test/integration/typeorm-compat.shim.js` reemplaza el único archivo que usa `import.meta`.
 
-Check out a few resources that may come in handy when working with NestJS:
+## Seguridad
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+- `ValidationPipe` global con `whitelist` + `forbidNonWhitelisted`: cualquier campo extra (precio, total, rol) responde 400.
+- Texto libre saneado con `@SanitizeText()` (`src/common/sanitize.ts`): quita etiquetas HTML y caracteres de control.
+- Cuerpos JSON limitados a 100 KB. Imágenes: 1 archivo de hasta 5 MB, con el tipo detectado por *magic bytes*.
+- Rate limiting global (100/min) y más estricto en login, registro, verificación, reset, OTP, refresh, checkout y pagos.
+- Auditoría de escrituras admin con claves sensibles redactadas (`password`, `token`, `secret`…).
+- Helmet, CORS restringido a `FRONTEND_URL`, cookies `httpOnly`.
 
-## Support
+## Observabilidad
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Ver [docs/OPERACIONES.md](../../docs/OPERACIONES.md): health check, logs con `X-Request-Id`, alertas (`ALERT_WEBHOOK_URL`) y backups de Neon.

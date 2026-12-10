@@ -16,6 +16,15 @@ npm run web:dev
 
 La API se expone en `http://localhost:3000/api/v1` y Swagger en `http://localhost:3000/docs`.
 
+## Documentación
+
+- [Arquitectura](docs/ARQUITECTURA.md): diagramas y decisiones.
+- [Calidad](docs/CALIDAD.md): tests, accesibilidad y dependencias, con evidencia reproducible.
+- [Operaciones](docs/OPERACIONES.md): health check, logs, alertas y backups.
+- [Guía de demo](docs/DEMO.md).
+- [Roadmap](docs/ROADMAP.md).
+- READMEs por app: [API](apps/api/README.md) y [Web](apps/web/README.md).
+
 ## Flujo de Trabajo (Gitflow)
 
 - `main`: rama de producción y versiones estables validadas.
@@ -117,3 +126,17 @@ Mercado Pago sólo redirige automáticamente a URLs HTTPS, así que hace falta u
    npm run api:admin -- usuario@ejemplo.com
    ```
 3. Reiniciar la API y entrar a `http://localhost:4200/admin`.
+
+### Hito 7 — Calidad, accesibilidad y observabilidad (Completado)
+- **Tests de integración de la API** (`npm run api:test:int`): la app completa contra PostgreSQL real (branch `test` de Neon, `DATABASE_URL_TEST`). Cubren auth, permisos, stock (incluida la concurrencia), cupones, checkout y webhook firmado e idempotente.
+- **E2E de la web** (`npm run web:e2e`): Playwright en desktop y mobile, con la API falsa en memoria. Cubren catálogo, autenticación, favoritos, bolsa y checkout.
+- **Accesibilidad:** auditoría axe (WCAG 2.1 AA) sin violaciones en 8 pantallas. Se sumaron skip link, foco al navegar, foco visible, landmarks, títulos por ruta, mensajes anunciados y contraste AA.
+- **Hardening:**
+  - saneo de texto libre en DTOs y cuerpos limitados a 100 KB;
+  - rate limit en verificación, reset, OTP y refresh;
+  - auditoría admin con datos sensibles redactados;
+  - totales del carrito en centavos (igual que el checkout).
+- **Observabilidad:** `GET /api/v1/health` con chequeo de base, log por request con `X-Request-Id` y alertas (`ALERT_WEBHOOK_URL`) ante fallos de webhook, del worker de reservas y pagos que requieren devolución.
+- **CI:** suma tests unitarios y E2E de la web, integración de la API (si existe el secreto `DATABASE_URL_TEST`) y `npm audit`.
+- **Pendiente:** migrar la web a Angular 21 para cerrar advisories de seguridad de Angular 19 (ver [docs/CALIDAD.md](docs/CALIDAD.md)) y registrar puntajes de Lighthouse.
+

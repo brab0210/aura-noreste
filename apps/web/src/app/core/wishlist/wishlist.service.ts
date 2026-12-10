@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, finalize, tap } from 'rxjs';
+import { API_BASE } from '../api-base';
 
 export interface WishlistLine {
   productId: string;
@@ -21,7 +22,7 @@ export interface WishlistView {
 @Injectable({ providedIn: 'root' })
 export class WishlistService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:3000/api/v1/wishlist';
+  private readonly apiUrl = `${API_BASE}/wishlist`;
 
   private readonly _items = signal<WishlistLine[]>([]);
   readonly items = this._items.asReadonly();

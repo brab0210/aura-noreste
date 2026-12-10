@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { API_BASE } from '../api-base';
 
 export interface CartLine {
   itemId: string;
@@ -42,7 +43,7 @@ const EMPTY_VIEW: CartView = {
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:3000/api/v1/cart';
+  private readonly apiUrl = `${API_BASE}/cart`;
 
   private readonly _view = signal<CartView>(EMPTY_VIEW);
   readonly view = this._view.asReadonly();

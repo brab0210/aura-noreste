@@ -22,7 +22,7 @@ import { formatArs } from '../../core/money';
 
       <ul class="fav-grid" *ngIf="wishlist.items().length > 0">
         <li class="fav-card" *ngFor="let item of wishlist.items()">
-          <a [routerLink]="['/producto', item.slug]" class="fav-image">
+          <a [routerLink]="['/producto', item.slug]" class="fav-image" tabindex="-1" aria-hidden="true">
             <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.name" />
             <span *ngIf="!item.inStock" class="sold-out-badge">Sin stock</span>
           </a>

@@ -1,6 +1,6 @@
-import { Component, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { filter, map } from 'rxjs';
+import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { filter, map, skip } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
@@ -53,6 +53,19 @@ export class AppComponent {
   );
 
   constructor() {
+    // Al cambiar de página, el foco va al contenido nuevo: el lector de pantalla
+    // lo anuncia y el teclado no queda en el link que ya no existe.
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        skip(1),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        this.miniCartOpen.set(false);
+        this.mainContent().nativeElement.focus({ preventScroll: true });
+      });
+
     // Carrito y favoritos siguen a la sesión: invitado ↔ usuario.
     effect(() => {
       if (this.isAuthenticated()) {
@@ -65,6 +78,14 @@ export class AppComponent {
         this.cart.load().subscribe({ error: () => this.cart.reset() });
       }
     });
+  }
+
+  private readonly mainContent = viewChild.required<ElementRef<HTMLElement>>('mainContent');
+
+  /** Skip link: lleva el foco al contenido sin cambiar la URL. */
+  focusMain(event: Event): void {
+    event.preventDefault();
+    this.mainContent().nativeElement.focus();
   }
 
   toggleMiniCart(): void {

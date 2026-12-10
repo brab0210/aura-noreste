@@ -13,6 +13,7 @@ import { PromotionsService } from '../promotions/promotions.service';
 import { PricingService } from '../promotions/pricing.service';
 import type { AddCartItemDto } from './dto/add-cart-item.dto';
 import type { UpdateCartItemDto } from './dto/update-cart-item.dto';
+import { fromCents, toCents } from '../common/money';
 
 export interface CartTotals {
   subtotal: string;
@@ -353,18 +354,23 @@ export class CartService {
     }
   }
 
+  /** Subtotal en ARS (para validar el mínimo del cupón). */
   private calcSubtotal(cart: Cart): number {
-    if (!cart.items?.length) return 0;
-    return cart.items.reduce(
-      (acc, i) => acc + parseFloat(i.priceSnapshot) * i.quantity,
+    return this.subtotalCents(cart) / 100;
+  }
+
+  private subtotalCents(cart: Cart): number {
+    return (cart.items ?? []).reduce(
+      (acc, i) => acc + toCents(i.priceSnapshot) * i.quantity,
       0,
     );
   }
 
+  /** Misma aritmética en centavos que el checkout: carrito y orden nunca difieren. */
   private async calculateTotals(cart: Cart): Promise<CartTotals> {
-    const subtotal = this.calcSubtotal(cart);
+    const subtotalCents = this.subtotalCents(cart);
 
-    let discountAmount = 0;
+    let discountCents = 0;
     let appliedCode: string | null = null;
 
     if (cart.couponCode) {
@@ -373,18 +379,19 @@ export class CartService {
       });
       if (coupon) {
         appliedCode = coupon.code;
-        discountAmount =
+        const raw =
           coupon.discountType === DiscountType.FIXED
-            ? Math.min(parseFloat(coupon.discountValue), subtotal)
-            : (subtotal * parseFloat(coupon.discountValue)) / 100;
+            ? toCents(coupon.discountValue)
+            : Math.round((subtotalCents * Number(coupon.discountValue)) / 100);
+        discountCents = Math.min(raw, subtotalCents);
       }
     }
 
     return {
-      subtotal: subtotal.toFixed(2),
-      discountAmount: discountAmount.toFixed(2),
+      subtotal: fromCents(subtotalCents),
+      discountAmount: fromCents(discountCents),
       couponCode: appliedCode,
-      total: Math.max(subtotal - discountAmount, 0).toFixed(2),
+      total: fromCents(subtotalCents - discountCents),
     };
   }
 }

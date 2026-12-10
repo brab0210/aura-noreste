@@ -1,4 +1,5 @@
-<main class="storefront">
+<div class="storefront">
+  <a class="skip-link" href="#contenido" (click)="focusMain($event)">Saltar al contenido</a>
   <ng-container *ngIf="!isAdminArea()">
   <div class="announcement">
     <span>Envío gratis desde $100.000</span>
@@ -67,5 +68,7 @@
   </header>
   </ng-container>
 
-  <router-outlet></router-outlet>
-</main>
+  <main id="contenido" tabindex="-1" #mainContent>
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -16,7 +16,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
           cache-dependency-path: apps/api/package-lock.json
 
@@ -32,8 +32,42 @@ jobs:
       - name: Build
         run: npm run build --prefix apps/api
 
+      - name: Audit (producción)
+        run: npm audit --omit=dev --audit-level=high --prefix apps/api
+
+  backend-integration:
+    name: Backend Integración (Neon test branch)
+    runs-on: ubuntu-latest
+    needs: backend-check
+    # Sólo con el secreto configurado (los PR desde forks no lo reciben).
+    env:
+      DATABASE_URL_TEST: ${{ secrets.DATABASE_URL_TEST }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.DATABASE_URL_TEST != ''
+
+      - name: Use Node.js
+        if: env.DATABASE_URL_TEST != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: apps/api/package-lock.json
+
+      - name: Install dependencies
+        if: env.DATABASE_URL_TEST != ''
+        run: npm ci --prefix apps/api
+
+      - name: Integration tests
+        if: env.DATABASE_URL_TEST != ''
+        run: npm run test:int --prefix apps/api
+
+      - name: Aviso sin base de test
+        if: env.DATABASE_URL_TEST == ''
+        run: echo "::warning::DATABASE_URL_TEST no está configurado; se omiten los tests de integración."
+
   frontend-check:
-    name: Frontend (Angular) Build
+    name: Frontend (Angular) Test & Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,12 +75,54 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
           cache-dependency-path: apps/web/package-lock.json
 
       - name: Install dependencies
         run: npm ci --prefix apps/web
 
+      - name: Unit tests
+        run: npm run test:ci --prefix apps/web
+
       - name: Build
         run: npm run build --prefix apps/web
+
+      # Informativo: Angular 19 (EOL) tiene advisories cuyo fix requiere migrar a
+      # Angular 21. Ver docs/CALIDAD.md › Dependencias. Volver a bloqueante tras migrar.
+      - name: Audit (producción, informativo)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high --prefix apps/web
+
+  frontend-e2e:
+    name: Frontend E2E y accesibilidad (Playwright)
+    runs-on: ubuntu-latest
+    needs: frontend-check
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefix apps/web
+
+      - name: Install Playwright browser
+        run: npx --prefix apps/web playwright install --with-deps chromium
+
+      - name: E2E
+        run: npm run e2e --prefix apps/web
+        env:
+          CI: 'true'
+
+      - name: Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7

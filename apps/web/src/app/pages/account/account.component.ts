@@ -24,12 +24,12 @@ import { AuthService } from '../../core/auth/auth.service';
         <button type="button" class="btn-secondary" (click)="logout()">Cerrar sesión</button>
       </div>
 
-      <div *ngIf="isOnboarding || u.needsOnboarding" class="alert success">
+      <div *ngIf="isOnboarding || u.needsOnboarding" class="alert success" role="status">
         <strong>Completá tu perfil:</strong> Como ingresaste con proveedor externo, confirmá tus datos de contacto y dirección para agilizar tus compras.
       </div>
 
-      <div *ngIf="feedback" class="alert success">{{ feedback }}</div>
-      <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
+      <div *ngIf="feedback" class="alert success" role="status">{{ feedback }}</div>
+      <div *ngIf="errorMessage" class="alert error" role="alert">{{ errorMessage }}</div>
 
       <div class="account-grid">
         <!-- Perfil -->

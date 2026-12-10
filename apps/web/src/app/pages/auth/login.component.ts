@@ -16,7 +16,7 @@ import { rememberReturnUrl, safeReturnUrl } from '../../core/auth/return-url';
         <h1>Iniciar sesión</h1>
         <p class="subtitle">Ingresá con tu email o continuá con un proveedor externo.</p>
 
-        <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
+        <div *ngIf="errorMessage" class="alert error" role="alert">{{ errorMessage }}</div>
 
         <form (ngSubmit)="onSubmit()" class="auth-form">
           <label>
