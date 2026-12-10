@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE } from '../core/api-base';
 
 export interface Category {
   id: string;
@@ -60,7 +61,7 @@ export interface ExchangeRate {
   providedIn: 'root',
 })
 export class CatalogService {
-  private readonly apiUrl = 'http://localhost:3000/api/v1/catalog';
+  private readonly apiUrl = `${API_BASE}/catalog`;
 
   constructor(private readonly http: HttpClient) {}
 

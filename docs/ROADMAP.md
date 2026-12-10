@@ -519,6 +519,13 @@ Este hito se implementa después de que el recorrido público de compra funcione
 
 **Criterio de salida:** flujos críticos cubiertos por pruebas y evidencia de calidad reproducible.
 
+**Estado:** completado en `feat/hito-7-calidad`; la evidencia está en [CALIDAD.md](CALIDAD.md). Pendientes:
+
+- Crear el branch `test` en Neon y cargar el secreto `DATABASE_URL_TEST` en GitHub para correr la integración en CI.
+- Migrar la web a Angular 21: advisories *high* de Angular 19, que está fuera de soporte.
+- Correr Lighthouse con datos y registrar los puntajes en CALIDAD.md.
+- Revisión manual con lector de pantalla (NVDA o VoiceOver).
+
 ### Hito 8 — Cuentas externas y producción
 
 1. Crear Neon, provisionar base y definir variables de entorno.

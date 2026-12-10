@@ -6,18 +6,21 @@ import {
   IsUrl,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { SanitizeText } from '../../common/sanitize';
 
 export class UpdateProfileDto {
   @ApiPropertyOptional({ example: 'Lucía' })
   @IsOptional()
   @IsString()
   @MaxLength(100)
+  @SanitizeText()
   firstName?: string;
 
   @ApiPropertyOptional({ example: 'Fernández' })
   @IsOptional()
   @IsString()
   @MaxLength(100)
+  @SanitizeText()
   lastName?: string;
 
   @ApiPropertyOptional({ example: '+5493764123456' })

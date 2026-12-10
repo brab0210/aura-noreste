@@ -21,7 +21,7 @@ E-commerce de indumentaria de catálogo único (proyecto de portfolio). Identida
 
 | Área | Tecnología |
 | --- | --- |
-| API (`apps/api`) | NestJS 11, TypeScript, TypeORM 1.x, PostgreSQL (Neon), Passport JWT/Google/GitHub, bcrypt, class-validator, Swagger, Helmet, Throttler |
+| API (`apps/api`) | NestJS 11 (`@nestjs/config` y `@nestjs/typeorm` v12, ESM), TypeScript, TypeORM 1.x, PostgreSQL (Neon), Passport JWT/Google/GitHub, bcrypt, class-validator, Swagger, Helmet, Throttler |
 | Web (`apps/web`) | Angular 19 standalone, signals, SCSS con tokens CSS, Karma/Jasmine |
 | Base de datos | PostgreSQL administrado (Neon). Migraciones y seed idempotente |
 | CI | `.github/workflows/ci.yml` (lint, test, build) |
@@ -33,14 +33,16 @@ E-commerce de indumentaria de catálogo único (proyecto de portfolio). Identida
 npm run api:dev      # API en http://localhost:3000/api/v1, Swagger en /docs
 npm run web:dev      # Angular en http://localhost:4200
 npm run api:test     # Jest (unit)
+npm run api:test:int # integración contra DATABASE_URL_TEST (branch Neon `test`, se borra)
 npm run api:lint
 npm run api:build
 npm run web:test     # Karma
+npm run web:e2e      # Playwright (desktop + mobile) + axe; API mockeada
 npm run web:build
 npm run api:seed     # seed idempotente (requiere DATABASE_URL)
 ```
 
-Tests de la API: `apps/api/src/**/*.spec.ts`. E2E: `apps/api/test/jest-e2e.json`.
+Tests: API unit `apps/api/src/**/*.spec.ts`; API integración `apps/api/test/integration/*.int-spec.ts`; web unit `apps/web/src/**/*.spec.ts`; web E2E `apps/web/e2e/`.
 
 ## Estructura relevante
 
@@ -59,8 +61,8 @@ README_REINGENIERIA.md # decisiones de producto y datos (referencia)
 
 ## Estado actual
 
-- Hitos 1 a 5: completados e integrados en `develop`.
-- Hito 6 (backoffice): completado en `feat/hito-6-admin`, pendiente de PR a `develop`.
+- Hitos 1 a 6: completados e integrados en `develop`.
+- Hito 7 (calidad, a11y, observabilidad): completado en `feat/hito-7-calidad`, pendiente de PR a `develop`.
 - Pendientes para pulir (webhook, falta de stock, producción, carrito): ver `docs/ROADMAP.md`.
 
 ## Convenciones

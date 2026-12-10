@@ -78,6 +78,7 @@ export class AuthController {
   }
 
   @Post('verify-email')
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verificar dirección de email con token' })
   verifyEmail(@Body() dto: VerifyEmailDto) {
@@ -104,6 +105,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
@@ -152,6 +154,7 @@ export class AuthController {
   }
 
   @Post('reset-password')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Restablecer contraseña mediante token' })
   resetPassword(@Body() dto: ResetPasswordDto) {
@@ -173,6 +176,7 @@ export class AuthController {
   }
 
   @Post('phone/verify-otp')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)

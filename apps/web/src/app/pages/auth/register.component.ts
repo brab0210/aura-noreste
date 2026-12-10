@@ -15,8 +15,8 @@ import { AuthService } from '../../core/auth/auth.service';
         <h1>Crear cuenta</h1>
         <p class="subtitle">Registrate para guardar direcciones, favoritos y seguir tus pedidos.</p>
 
-        <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
-        <div *ngIf="successMessage" class="alert success">
+        <div *ngIf="errorMessage" class="alert error" role="alert">{{ errorMessage }}</div>
+        <div *ngIf="successMessage" class="alert success" role="status">
           <p>{{ successMessage }}</p>
           <p *ngIf="devToken" class="dev-token">
             Token de desarrollo: <code>{{ devToken }}</code>

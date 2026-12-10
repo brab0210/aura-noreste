@@ -26,7 +26,7 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
       <div *ngIf="cart.lines().length > 0" class="cart-layout">
         <ul class="cart-lines" aria-label="Productos en la bolsa">
           <li class="cart-line" *ngFor="let line of cart.lines()">
-            <a [routerLink]="['/producto', line.productSlug]" class="line-image">
+            <a [routerLink]="['/producto', line.productSlug]" class="line-image" tabindex="-1" aria-hidden="true">
               <img *ngIf="line.imageUrl" [src]="line.imageUrl" [alt]="line.productName" />
             </a>
 

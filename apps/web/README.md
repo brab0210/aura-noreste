@@ -1,59 +1,48 @@
-# Web
+# Aura Noreste — Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.1.5.
+Storefront y backoffice en Angular 19 (componentes standalone y signals). Identidad visual **Selva editorial**: los tokens viven en `src/styles.scss`.
 
-## Development server
+## Puesta en marcha
 
-To start a local development server, run:
-
-```bash
-ng serve
+```powershell
+cd apps/web
+npm install
+npm start          # http://localhost:4200 (necesita la API en :3000)
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+La URL de la API está centralizada en `src/app/core/api-base.ts`.
 
-## Code scaffolding
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | Servidor de desarrollo |
+| `npm run build` | Build de producción en `dist/web` |
+| `npm test` | Unit tests (Karma, modo watch) |
+| `npm run test:ci` | Unit tests una vez, en Chrome headless |
+| `npm run e2e` | E2E + accesibilidad con Playwright (desktop y mobile) |
+| `npm run e2e:ui` | Lo mismo, con la UI interactiva de Playwright |
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Tests
 
-```bash
-ng generate component component-name
-```
+**Unitarios** (`src/**/*.spec.ts`): servicios (`AuthService`, `CartService`, `WishlistService`, `CheckoutService`), `authInterceptor` (Bearer, refresh ante 401, cierre de sesión), guards, protección contra *open redirect* y componentes (`LoginComponent`, `AppComponent`).
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+**E2E** (`e2e/*.spec.ts`): Playwright levanta `ng serve` y reemplaza la API por una **API falsa en memoria** (`e2e/mock-api.ts`) que cumple los mismos contratos. Así los E2E prueban la interfaz de punta a punta sin base de datos, credenciales ni Mercado Pago. La lógica de negocio real la cubren los tests de integración de la API.
 
-```bash
-ng generate --help
-```
+| Spec | Flujo |
+| --- | --- |
+| `catalog.spec.ts` | Listado, detalle, variante sin stock, producto inexistente |
+| `auth.spec.ts` | Ruta protegida con vuelta a `returnUrl`, error de credenciales, token nunca en storage, logout |
+| `cart-wishlist.spec.ts` | Alta en bolsa, cupón inválido/válido, eliminar, tope de stock, favoritos |
+| `checkout.spec.ts` | Retiro en sucursal hasta pago aprobado (`Idempotency-Key`, sin total del cliente), validación |
+| `a11y.spec.ts` | axe-core (WCAG 2.1 AA) en 8 pantallas, skip link, foco al navegar, login sólo con teclado |
 
-## Building
+Se ejecutan en dos proyectos: `desktop` (Chrome) y `mobile` (Pixel 7).
 
-To build the project run:
+## Accesibilidad
 
-```bash
-ng build
-```
+- `lang="es-AR"`, título por ruta (`PageTitleStrategy`) y landmarks correctos (`header`, `nav` y un solo `main`).
+- Skip link "Saltar al contenido"; al cambiar de ruta, el foco pasa al `main`.
+- Foco visible global (`:focus-visible`) y `prefers-reduced-motion` respetado.
+- Mensajes de error con `role="alert"` y de éxito con `role="status"`.
+- Paleta verificada con contraste AA (`--color-ink-faint` se oscureció a `#616b63`).
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Detalle y evidencia en [docs/CALIDAD.md](../../docs/CALIDAD.md).

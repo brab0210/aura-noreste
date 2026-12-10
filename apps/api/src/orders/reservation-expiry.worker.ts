@@ -5,6 +5,7 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
+import { AlertsService } from '../observability/alerts.service';
 
 const SWEEP_INTERVAL_MS = 60_000;
 
@@ -17,7 +18,10 @@ export class ReservationExpiryWorker implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ReservationExpiryWorker.name);
   private timer?: NodeJS.Timeout;
 
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(
+    private readonly ordersService: OrdersService,
+    private readonly alerts: AlertsService,
+  ) {}
 
   onModuleInit(): void {
     this.timer = setInterval(() => void this.sweep(), SWEEP_INTERVAL_MS);
@@ -41,6 +45,9 @@ export class ReservationExpiryWorker implements OnModuleInit, OnModuleDestroy {
         'Falló la liberación de reservas vencidas',
         err instanceof Error ? err.stack : String(err),
       );
+      await this.alerts.notify('reservation-sweep-failed', {
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 }

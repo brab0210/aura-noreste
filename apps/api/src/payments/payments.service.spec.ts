@@ -74,14 +74,17 @@ function setup(env: Record<string, string> = {}) {
     get: jest.fn((key: string, fallback?: string) => env[key] ?? fallback),
   };
 
+  const alerts = { notify: jest.fn(() => Promise.resolve()) };
+
   const service = new PaymentsService(
     paymentRepo as never,
     eventRepo as never,
     orders as never,
     mercadoPago as never,
     config as never,
+    alerts as never,
   );
-  return { service, paymentRepo, eventRepo, orders, mercadoPago };
+  return { service, paymentRepo, eventRepo, orders, mercadoPago, alerts };
 }
 
 const notification = (overrides = {}) => ({
@@ -208,7 +211,7 @@ describe('PaymentsService.handleWebhook', () => {
   });
 
   it('no confirma si el monto no coincide con la orden y marca devolución', async () => {
-    const { service, orders, paymentRepo, mercadoPago } = setup();
+    const { alerts, service, orders, paymentRepo, mercadoPago } = setup();
     mercadoPago.getPayment.mockResolvedValueOnce(
       mpPayment({ transaction_amount: 100 }),
     );
@@ -221,6 +224,10 @@ describe('PaymentsService.handleWebhook', () => {
         statusDetail: 'AMOUNT_MISMATCH',
         requiresRefund: true,
       }),
+    );
+    expect(alerts.notify).toHaveBeenCalledWith(
+      'payment-requires-refund',
+      expect.objectContaining({ reason: 'AMOUNT_MISMATCH' }),
     );
   });
 
@@ -247,7 +254,7 @@ describe('PaymentsService.handleWebhook', () => {
   });
 
   it('si la venta no puede concretarse, marca devolución y no reintenta', async () => {
-    const { service, orders, paymentRepo, eventRepo } = setup();
+    const { service, orders, paymentRepo, eventRepo, alerts } = setup();
     orders.confirmPayment.mockRejectedValueOnce(
       new ConflictException('Stock no disponible para confirmar el pago'),
     );
@@ -261,6 +268,10 @@ describe('PaymentsService.handleWebhook', () => {
     );
     expect(eventRepo.save).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: WebhookEventStatus.PROCESSED }),
+    );
+    expect(alerts.notify).toHaveBeenCalledWith(
+      'payment-requires-refund',
+      expect.objectContaining({ orderId: ORDER_ID }),
     );
   });
 
@@ -285,7 +296,7 @@ describe('PaymentsService.handleWebhook', () => {
   });
 
   it('si Mercado Pago falla, registra el error y relanza para que reintente', async () => {
-    const { service, mercadoPago, eventRepo } = setup();
+    const { service, mercadoPago, eventRepo, alerts } = setup();
     mercadoPago.getPayment.mockRejectedValueOnce(new Error('timeout'));
 
     await expect(service.handleWebhook(notification())).rejects.toThrow(
@@ -297,6 +308,10 @@ describe('PaymentsService.handleWebhook', () => {
         status: WebhookEventStatus.FAILED,
         error: 'timeout',
       }),
+    );
+    expect(alerts.notify).toHaveBeenCalledWith(
+      'webhook-processing-failed',
+      expect.objectContaining({ error: 'timeout' }),
     );
   });
 

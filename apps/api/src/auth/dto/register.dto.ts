@@ -7,6 +7,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { SanitizeText } from '../../common/sanitize';
 
 export class RegisterDto {
   @ApiProperty({ example: 'lucia@auranoreste.com.ar' })
@@ -24,6 +25,7 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
+  @SanitizeText()
   firstName?: string;
 
   @ApiPropertyOptional({ example: 'Fernández' })
@@ -31,5 +33,6 @@ export class RegisterDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
+  @SanitizeText()
   lastName?: string;
 }

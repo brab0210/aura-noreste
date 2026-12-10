@@ -18,7 +18,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <a routerLink="promociones" routerLinkActive="active">Promociones</a>
         <a routerLink="/" class="back">← Volver a la tienda</a>
       </nav>
-      <main><router-outlet /></main>
+      <div class="admin-content"><router-outlet /></div>
     </div>
   `,
   styles: [
@@ -29,7 +29,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       a { padding: 8px 10px; border-radius: var(--radius-sm); }
       a.active { background: var(--color-brand-primary); color: var(--color-white); }
       .back { margin-top: 16px; font-size: 0.85rem; }
-      main { padding: 24px; }
+      .admin-content { padding: 24px; }
       @media (max-width: 720px) {
         .admin { grid-template-columns: 1fr; }
         nav { flex-direction: row; flex-wrap: wrap; align-items: center; }

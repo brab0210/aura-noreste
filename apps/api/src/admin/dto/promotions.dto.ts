@@ -17,6 +17,7 @@ import { Gender } from '../../catalog/entities/product.entity';
 import { DiscountType } from '../../promotions/entities/coupon.entity';
 import { PromotionScope } from '../../promotions/entities/promotion.entity';
 import { MONEY_RE } from './catalog.dto';
+import { SanitizeText } from '../../common/sanitize';
 
 export class CouponDto {
   @Matches(/^[A-Z0-9_-]{3,64}$/, {
@@ -62,6 +63,7 @@ export class PromotionDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)
+  @SanitizeText()
   name: string;
 
   @IsInt()

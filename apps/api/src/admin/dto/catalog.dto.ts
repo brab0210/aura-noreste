@@ -15,6 +15,7 @@ import {
   Min,
 } from 'class-validator';
 import { Gender } from '../../catalog/entities/product.entity';
+import { SanitizeText } from '../../common/sanitize';
 
 export const MONEY_RE = /^\d{1,10}(\.\d{1,2})?$/;
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -24,6 +25,7 @@ export class CategoryDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
+  @SanitizeText()
   name: string;
 
   @IsOptional()
@@ -34,6 +36,7 @@ export class CategoryDto {
   @IsOptional()
   @IsString()
   @MaxLength(1000)
+  @SanitizeText()
   description?: string;
 }
 export class UpdateCategoryDto extends PartialType(CategoryDto) {}
@@ -42,6 +45,7 @@ export class BrandDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
+  @SanitizeText()
   name: string;
 }
 
@@ -49,6 +53,7 @@ export class ColorDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
+  @SanitizeText()
   name: string;
 
   @IsOptional()
@@ -61,6 +66,7 @@ export class SizeDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
+  @SanitizeText()
   name: string;
 
   @IsOptional()
@@ -75,6 +81,7 @@ export class ProductDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
+  @SanitizeText()
   name: string;
 
   @IsOptional()
@@ -85,6 +92,7 @@ export class ProductDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(5000)
+  @SanitizeText()
   description: string;
 
   @Matches(MONEY_RE)
@@ -130,6 +138,7 @@ export class ProductQueryDto {
   @IsOptional()
   @IsString()
   @MaxLength(100)
+  @SanitizeText()
   search?: string;
 
   @IsOptional()
@@ -150,11 +159,13 @@ export class VariantDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
+  @SanitizeText()
   size: string;
 
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
+  @SanitizeText()
   color: string;
 
   @IsOptional()
@@ -177,6 +188,7 @@ export class ImageDto {
   @IsOptional()
   @IsString()
   @MaxLength(200)
+  @SanitizeText()
   altText?: string;
 
   @IsOptional()

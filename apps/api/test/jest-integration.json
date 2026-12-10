@@ -1,0 +1,29 @@
+{
+  "moduleFileExtensions": [
+    "js",
+    "json",
+    "ts"
+  ],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": ".int-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": [
+      "ts-jest",
+      {
+        "tsconfig": "test/tsconfig.integration.json"
+      }
+    ]
+  },
+  "transformIgnorePatterns": [
+    "/node_modules/(?!@nestjs/(config|typeorm|jwt|passport)/)"
+  ],
+  "setupFiles": [
+    "<rootDir>/test/integration/env.setup.ts"
+  ],
+  "maxWorkers": 1,
+  "testTimeout": 60000,
+  "moduleNameMapper": {
+    "^.*/typeorm-compat\\.js$": "<rootDir>/test/integration/typeorm-compat.shim.js"
+  }
+}

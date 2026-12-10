@@ -15,8 +15,8 @@ import { AuthService } from '../../core/auth/auth.service';
         <h1>Verificar correo</h1>
         <p class="subtitle">Ingresá o confirmá el token recibido en tu email.</p>
 
-        <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
-        <div *ngIf="successMessage" class="alert success">{{ successMessage }}</div>
+        <div *ngIf="errorMessage" class="alert error" role="alert">{{ errorMessage }}</div>
+        <div *ngIf="successMessage" class="alert success" role="status">{{ successMessage }}</div>
 
         <form (ngSubmit)="onVerify()" class="auth-form">
           <label>
