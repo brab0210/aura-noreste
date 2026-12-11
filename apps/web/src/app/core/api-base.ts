@@ -1,5 +1,4 @@
-/**
- * Base de la API. Único lugar a cambiar por entorno (Hito 8: se reemplaza por
- * configuración de build para Vercel).
- */
-export const API_BASE = 'http://localhost:3000/api/v1';
+import { environment } from '../../environments/environment';
+
+/** Base de la API, según el entorno de build (src/environments). */
+export const API_BASE = environment.apiUrl;
