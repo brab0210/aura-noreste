@@ -3,11 +3,12 @@
   <ng-container *ngIf="!isAdminArea()">
   <div class="announcement">
     <span>Envío gratis desde $100.000</span>
-    <span>Hasta 6 cuotas sin interés en indumentaria</span>
+    <span class="announcement-sep" aria-hidden="true">·</span>
+    <span class="announcement-extra">Hasta 6 cuotas sin interés en indumentaria</span>
   </div>
 
   <header class="header">
-    <a class="brand" routerLink="/" aria-label="Aura Noreste, inicio">aura noreste</a>
+    <a class="brand" routerLink="/" aria-label="Aura Noreste, inicio">aura <em>noreste</em></a>
 
     <nav aria-label="Navegación principal">
       <a routerLink="/" class="nav-link">Catálogo</a>
@@ -34,17 +35,26 @@
         <button type="button" class="text-button" (click)="logout()">Salir</button>
       </ng-template>
 
-      <a routerLink="/favoritos" class="text-button" aria-label="Favoritos">♡</a>
+      <a routerLink="/favoritos" class="icon-button" aria-label="Favoritos">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+        </svg>
+      </a>
 
       <div class="mini-cart-wrap">
         <button
           type="button"
-          class="text-button"
+          class="bag-toggle"
           aria-controls="mini-cart"
           [attr.aria-expanded]="miniCartOpen()"
           (click)="toggleMiniCart()"
         >
-          Bolsa ({{ cart.itemCount() }})
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <path d="M5 8h14l-1 12H6L5 8z" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span class="bag-label">Bolsa</span>
+          <span class="bag-count"><span class="paren">(</span>{{ cart.itemCount() }}<span class="paren">)</span></span>
         </button>
 
         <div id="mini-cart" class="mini-cart" *ngIf="miniCartOpen()">

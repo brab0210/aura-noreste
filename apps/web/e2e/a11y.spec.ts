@@ -6,7 +6,7 @@ const PAGES: { name: string; path: string; auth?: boolean; ready: string }[] = [
   { name: 'producto', path: '/producto/camisa-lino', ready: 'Talle y color' },
   { name: 'bolsa', path: '/carrito', ready: 'Bolsa de compras' },
   { name: 'login', path: '/login', ready: 'Iniciar sesión' },
-  { name: 'registro', path: '/register', ready: 'Crear cuenta' },
+  { name: 'registro', path: '/register', ready: 'Bienvenida a Aura Noreste' },
   { name: 'checkout', path: '/checkout', auth: true, ready: 'Datos de contacto' },
   { name: 'favoritos', path: '/favoritos', auth: true, ready: 'Favoritos' },
   { name: 'pedidos', path: '/pedidos', auth: true, ready: 'Mis pedidos' },

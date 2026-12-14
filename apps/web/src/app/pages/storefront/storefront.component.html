@@ -1,0 +1,322 @@
+<section id="inicio" class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow enter" style="--d: 0ms">Otoño · invierno 2026</p>
+      <h1 class="enter" style="--d: 80ms">Vestir el <em>ritmo</em> de cada día.</h1>
+      <p class="intro enter" style="--d: 160ms">
+        Prendas simples, versátiles y hechas para acompañarte con el aire del litoral.
+      </p>
+      <div class="hero-actions enter" style="--d: 240ms">
+        <a class="primary-button" href="#catalogo">
+          Explorar prendas
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <a class="text-link" href="#categorias">Ver categorías</a>
+      </div>
+      <ul class="hero-facts enter" style="--d: 320ms">
+        <li>Envío gratis desde $100.000</li>
+        <li>Hasta 6 cuotas sin interés</li>
+      </ul>
+    </div>
+
+    <figure class="hero-media enter" style="--d: 120ms">
+      <img
+        src="images/home/photo-f61710521-960.jpg"
+        srcset="images/home/photo-f61710521-500.jpg 500w, images/home/photo-f61710521-960.jpg 960w, images/home/photo-f61710521.jpg 1280w"
+        sizes="(max-width: 900px) 100vw, 45vw"
+        width="960"
+        height="1433"
+        alt="Mujer sonriendo con un vestido floral entre la vegetación"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </figure>
+  </div>
+</section>
+
+<section id="categorias" class="categories" *ngIf="featuredCategories.length >= 2" aria-labelledby="categorias-title">
+  <div class="wrap">
+    <div class="block-heading">
+      <p class="eyebrow">Colección</p>
+      <h2 id="categorias-title">Comprá por categoría</h2>
+    </div>
+
+    <ul class="category-grid" [style.--cols]="featuredCategories.length">
+      <li *ngFor="let cat of featuredCategories">
+        <button type="button" class="category-tile" (click)="selectCategory(cat.slug)">
+          <span class="category-photo">
+            <img
+              *ngIf="categoryImage(cat.slug) as img"
+              [src]="img.src"
+              [attr.srcset]="img.srcset"
+              sizes="(max-width: 600px) 50vw, (max-width: 1023px) 50vw, 25vw"
+              [style.object-position]="img.position"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span class="category-label">
+            <span class="category-name">{{ cat.name }}</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section id="catalogo" class="products-section">
+  <div class="catalog-toolbar">
+    <div class="wrap toolbar-inner">
+      <div class="category-pills" role="group" aria-label="Filtrar por categoría">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="selectedCategorySlug === null"
+          [attr.aria-pressed]="selectedCategorySlug === null"
+          (click)="loadProducts()">
+          Todos
+        </button>
+        <button
+          *ngFor="let cat of categories"
+          type="button"
+          class="pill-btn"
+          [class.active]="selectedCategorySlug === cat.slug"
+          [attr.aria-pressed]="selectedCategorySlug === cat.slug"
+          (click)="loadProducts(cat.slug)">
+          {{ cat.name }}
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4 4" />
+          </svg>
+          <input
+            type="search"
+            class="search-input"
+            placeholder="Buscar prenda..."
+            [(ngModel)]="searchQuery"
+            (ngModelChange)="page = 1"
+            aria-label="Buscar en el catálogo"
+          />
+        </label>
+        <div class="currency-toggle" role="group" aria-label="Moneda de los precios">
+          <button
+            *ngFor="let c of currencies"
+            type="button"
+            [class.active]="currency === c"
+            [attr.aria-pressed]="currency === c"
+            (click)="setCurrency(c)"
+          >{{ c }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Catálogo completo en vivo</p>
+        <h2>
+          {{ selectedCategorySlug ? (selectedCategorySlug | titlecase) : 'Toda la colección' }}
+          <span class="count">({{ filteredProducts.length }})</span>
+        </h2>
+      </div>
+      <span *ngIf="currency === 'USD'" class="bna-notice">
+        Cotización BNA venta: ${{ bnaSellRate }}
+      </span>
+    </div>
+
+    <div *ngIf="isLoading" class="product-grid" aria-busy="true">
+      <p class="sr-only" role="status">Cargando catálogo de Aura Noreste...</p>
+      <div class="skeleton-card" *ngFor="let s of skeletons" aria-hidden="true">
+        <div class="skeleton skeleton-image"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line short"></div>
+      </div>
+    </div>
+
+    <div *ngIf="error && !isLoading" class="state-message error">
+      <p>{{ error }}</p>
+      <button type="button" class="primary-button" (click)="loadCatalogData()">Reintentar</button>
+    </div>
+
+    <div *ngIf="!isLoading && !error" class="product-grid">
+      <article class="product-card" *ngFor="let product of pagedProducts">
+        <div class="product-image">
+          <img
+            *ngIf="product.images && product.images.length > 0"
+            [src]="product.images[0].url"
+            [alt]="product.images[0].altText || product.name"
+            loading="lazy"
+          />
+          <button
+            type="button"
+            class="fav-button"
+            [class.active]="wishlist.has(product.id)"
+            [class.pending]="wishlist.isPending(product.id)"
+            [attr.aria-pressed]="wishlist.has(product.id)"
+            [attr.aria-label]="wishlist.has(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+            (click)="toggleFavorite(product)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"
+              [attr.fill]="wishlist.has(product.id) ? 'currentColor' : 'none'">
+              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+            </svg>
+          </button>
+          <span *ngIf="product.discountPercentage > 0" class="badge">
+            -{{ product.discountPercentage }}%
+          </span>
+          <span *ngIf="availableVariants(product).length === 0" class="sold-out-badge">Sin stock</span>
+        </div>
+
+        <div class="product-info">
+          <p class="product-category">{{ product.category.name || 'Indumentaria' }}</p>
+          <h3><a class="card-link" [routerLink]="['/producto', product.slug]">{{ product.name }}</a></h3>
+
+          <div class="variant-chips" *ngIf="product.variants && product.variants.length > 0">
+            <span *ngFor="let variant of product.variants.slice(0, 4)" class="size-chip">
+              {{ variant.size }}
+            </span>
+          </div>
+
+          <div class="card-footer">
+            <div class="price-row">
+              <ng-container *ngIf="product.discountPercentage > 0; else regularPrice">
+                <s class="price-old">{{ displayPrice(product.basePriceArs) }}</s>
+                <strong class="price-new">{{ displayPrice(product.finalPriceArs) }}</strong>
+              </ng-container>
+              <ng-template #regularPrice>
+                <strong>{{ displayPrice(product.basePriceArs) }}</strong>
+              </ng-template>
+              <small *ngIf="currency === 'USD'">Aprox. BNA</small>
+            </div>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                class="bag-button"
+                [attr.aria-expanded]="pickerProductId === product.id"
+                [attr.aria-label]="'Agregar ' + product.name + ' a la bolsa'"
+                [disabled]="availableVariants(product).length === 0"
+                (click)="togglePicker(product)"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+                  <path d="M5 8h14l-1 12H6L5 8z" />
+                  <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <ul
+            *ngIf="pickerProductId === product.id"
+            class="variant-picker"
+            aria-label="Elegí talle y color"
+          >
+            <li *ngFor="let variant of availableVariants(product)">
+              <button
+                type="button"
+                class="variant-option"
+                [disabled]="addingVariantId !== null"
+                (click)="addVariant(product, variant)"
+              >
+                {{ variant.size }}<ng-container *ngIf="variant.color"> · {{ variant.color }}</ng-container>
+              </button>
+            </li>
+          </ul>
+
+          <p
+            *ngIf="cardFeedback && cardFeedback.productId === product.id"
+            class="card-feedback"
+            [class.error]="cardFeedback.isError"
+            role="status"
+          >{{ cardFeedback.text }}</p>
+        </div>
+      </article>
+    </div>
+
+    <nav
+      *ngIf="!isLoading && !error && filteredProducts.length > 0"
+      class="pager"
+      aria-label="Paginación del catálogo"
+    >
+      <div class="page-size" role="group" aria-label="Productos por página">
+        <span>Mostrar</span>
+        <button
+          *ngFor="let size of pageSizeOptions"
+          type="button"
+          class="pill-btn"
+          [class.active]="pageSize === size"
+          [attr.aria-pressed]="pageSize === size"
+          (click)="setPageSize(size)"
+        >{{ size }}</button>
+      </div>
+      <div class="page-links">
+        <button type="button" class="pill-btn" [disabled]="page === 1" (click)="goToPage(page - 1)">
+          Anterior
+        </button>
+        <button
+          *ngFor="let n of pageNumbers"
+          type="button"
+          class="pill-btn"
+          [class.active]="n === page"
+          [attr.aria-current]="n === page ? 'page' : null"
+          [attr.aria-label]="'Página ' + n"
+          (click)="goToPage(n)"
+        >{{ n }}</button>
+        <button type="button" class="pill-btn" [disabled]="page === totalPages" (click)="goToPage(page + 1)">
+          Siguiente
+        </button>
+      </div>
+    </nav>
+
+    <div *ngIf="!isLoading && !error && filteredProducts.length === 0" class="state-message">
+      <p>No se encontraron prendas que coincidan con la búsqueda.</p>
+    </div>
+  </div>
+</section>
+
+<section class="promise" aria-label="Cómo compramos juntos">
+  <div class="wrap promise-grid">
+    <div class="promise-item">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16M4 12h16M4 17h10" />
+      </svg>
+      <span class="promise-num">01</span>
+      <h2>Hasta 5 talles</h2>
+      <p>Variantes claras y stock real por prenda.</p>
+    </div>
+    <div class="promise-item">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
+        <circle cx="7" cy="18" r="1.6" />
+        <circle cx="17" cy="18" r="1.6" />
+      </svg>
+      <span class="promise-num">02</span>
+      <h2>Envío o retiro</h2>
+      <p>Opciones de entrega y seguimiento transparente.</p>
+    </div>
+    <div class="promise-item">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="6" width="18" height="12" rx="2" />
+        <path d="M3 10h18M7 15h4" />
+      </svg>
+      <span class="promise-num">03</span>
+      <h2>Precios claros</h2>
+      <p>Cobro en ARS, referencia informativa BNA en USD.</p>
+    </div>
+  </div>
+</section>
+
+<p class="photo-credits wrap">
+  Fotos de campaña (CC0, vía Unsplash y Wikimedia Commons): Brooke Cagle, Karina Carvalho, Allef Vinicius, Damir Bosnjak, Charlie Deets.
+</p>
