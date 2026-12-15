@@ -9,7 +9,7 @@ test.describe('Carrito y favoritos', () => {
     await expect(page.getByRole('link', { name: 'Carrito (1)' })).toBeVisible();
 
     await page.goto('/carrito');
-    await expect(page.getByRole('heading', { name: 'Bolsa de compras' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Productos' })).toBeVisible();
     await expect(page.getByText('Te faltan')).toBeVisible();
 
     await page.getByLabel('Cupón de descuento').fill('NOEXISTE');

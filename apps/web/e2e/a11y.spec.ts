@@ -4,7 +4,7 @@ import { test, expect } from './fixtures';
 const PAGES: { name: string; path: string; auth?: boolean; ready: string }[] = [
   { name: 'catálogo', path: '/', ready: 'Camisa Lino' },
   { name: 'producto', path: '/producto/camisa-lino', ready: 'Talle y color' },
-  { name: 'bolsa', path: '/carrito', ready: 'Bolsa de compras' },
+  { name: 'bolsa', path: '/carrito', ready: 'Productos' },
   { name: 'login', path: '/login', ready: 'Iniciar sesión' },
   { name: 'registro', path: '/register', ready: 'Bienvenida a Aura Noreste' },
   { name: 'checkout', path: '/checkout', auth: true, ready: 'Datos de contacto' },
