@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, skip } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -17,18 +17,7 @@ import { UserAvatarComponent } from './shared/user-avatar/user-avatar.component'
   styleUrl: './app.component.scss',
   styles: [
     `
-      .mini-cart-wrap { position: relative; }
-      .mini-cart {
-        position: absolute; right: 0; top: calc(100% + 8px); z-index: 20;
-        width: 300px; background: var(--color-white); border: 1px solid var(--color-border);
-        border-radius: var(--radius-md); box-shadow: var(--shadow-md); padding: 16px;
-        display: grid; gap: 12px; font-size: 0.9rem;
-      }
-      .mini-cart ul { list-style: none; display: grid; gap: 8px; }
-      .mini-cart li { display: flex; justify-content: space-between; gap: 8px; }
-      .mini-cart .empty, .mini-cart .more { color: var(--color-ink-muted); }
-      .mini-cart a.view { color: var(--color-brand-primary); font-weight: 600; }
-      .account-link { display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px 4px 6px; }
+      .account-link { display: inline-flex; align-items: center; gap: 10px; padding: 4px; }
     `,
   ],
 })
@@ -37,12 +26,14 @@ export class AppComponent {
   private readonly router = inject(Router);
   readonly cart = inject(CartService);
   private readonly wishlist = inject(WishlistService);
+  readonly wishlistCount = computed(() => this.wishlist.productIds().size);
   readonly formatArs = formatArs;
 
   readonly title = 'Aura Noreste';
   readonly user = this.authService.user;
   readonly isAuthenticated = this.authService.isAuthenticated;
-  readonly miniCartOpen = signal(false);
+  /** Menú hamburguesa (≤900px). */
+  readonly menuOpen = signal(false);
   /** El backoffice usa su propio layout, sin el encabezado de la tienda. */
   readonly isAdminArea = toSignal(
     this.router.events.pipe(
@@ -62,7 +53,7 @@ export class AppComponent {
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        this.miniCartOpen.set(false);
+        this.menuOpen.set(false);
         this.mainContent().nativeElement.focus({ preventScroll: true });
       });
 
@@ -88,12 +79,17 @@ export class AppComponent {
     this.mainContent().nativeElement.focus();
   }
 
-  toggleMiniCart(): void {
-    this.miniCartOpen.update((open) => !open);
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
   }
 
-  closeMiniCart(): void {
-    this.miniCartOpen.set(false);
+  closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeMenu();
   }
 
   logout(): void {

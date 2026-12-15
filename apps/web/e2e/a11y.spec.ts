@@ -18,7 +18,7 @@ test.describe('Accesibilidad (axe, WCAG 2.1 AA)', () => {
       if (p.auth) api.login();
       api.cart.push({ itemId: 'i-v2m', variantId: 'v2m', quantity: 1 });
       await page.goto(p.path);
-      await expect(page.getByText(p.ready).first()).toBeVisible();
+      await expect(page.locator('main').getByText(p.ready).first()).toBeVisible();
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

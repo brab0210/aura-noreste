@@ -6,7 +6,7 @@ test.describe('Carrito y favoritos', () => {
     await page.goto('/producto/remera-yerba');
     await page.getByRole('button', { name: /M · Arena/ }).click();
     await page.getByRole('button', { name: 'Agregar a la bolsa' }).click();
-    await expect(page.getByRole('button', { name: 'Bolsa (1)' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Carrito (1)' })).toBeVisible();
 
     await page.goto('/carrito');
     await expect(page.getByRole('heading', { name: 'Bolsa de compras' })).toBeVisible();
@@ -21,7 +21,7 @@ test.describe('Carrito y favoritos', () => {
     await expect(page.getByText('AURA10')).toBeVisible();
 
     await page.getByRole('button', { name: 'Eliminar' }).click();
-    await expect(page.getByText('Tu bolsa está vacía.').first()).toBeVisible();
+    await expect(page.getByText('Tu carrito está vacío.').first()).toBeVisible();
   });
 
   test('no deja agregar más unidades que el stock', async ({ page, api }) => {

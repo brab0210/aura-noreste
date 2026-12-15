@@ -162,13 +162,29 @@
 
   .bag-toggle {
     padding: 0 12px;
+  }
 
-    &[aria-expanded='true'] {
-      background: var(--color-canvas-subtle);
-    }
+  /* Oculta visualmente pero mantiene el nombre accesible "Carrito (n)". */
+  .bag-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .menu-toggle,
+  .menu-backdrop {
+    display: none;
+  }
+
+  .icon-button svg {
+    flex: none;
   }
 
   .bag-count {
+    flex: none;
     display: block;
     min-width: 20px;
     height: 20px;
@@ -191,16 +207,55 @@
 @media (max-width: 900px) {
   .header {
     grid-template-columns: 1fr auto;
-    grid-template-areas:
-      'brand actions'
-      'nav nav';
-    row-gap: 6px;
-    padding-bottom: 6px;
+    grid-template-areas: 'brand actions';
+    /* backdrop-filter crea un contenedor para position: fixed: se quita para que el menú cubra la pantalla */
+    background: var(--color-canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 
     nav {
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-inline: -12px;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      width: min(320px, 86vw);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      padding: 88px 24px 24px;
+      background: var(--color-canvas);
+      box-shadow: var(--shadow-md);
+      overflow-y: auto;
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform 0.3s var(--ease-out), visibility 0.3s;
+
+      &.open {
+        transform: none;
+        visibility: visible;
+      }
+
+      .nav-link {
+        font-size: 1rem;
+        padding: 14px 4px;
+        background-position: 4px calc(100% - 8px);
+      }
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+      position: relative;
+      z-index: 3;
+    }
+
+    .menu-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(31, 38, 33, 0.45);
     }
   }
 }
@@ -218,7 +273,6 @@
       font-size: 1.45rem;
     }
 
-    .header-actions .account-link span,
     .header-actions .text-button.primary {
       display: none;
     }

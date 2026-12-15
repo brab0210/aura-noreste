@@ -41,7 +41,7 @@ const POSTAL_CODE = /^[A-Za-z]?\d{4}([A-Za-z]{3})?$/;
       <div *ngIf="loading()" class="state-message" role="status">Cargando tu bolsa…</div>
 
       <div *ngIf="!loading() && cart.lines().length === 0" class="state-message">
-        <p>Tu bolsa está vacía.</p>
+        <p>Tu carrito está vacío.</p>
         <a class="primary-button" routerLink="/">Explorar prendas</a>
       </div>
 

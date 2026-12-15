@@ -19,7 +19,7 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
       <div *ngIf="isLoading()" class="state-message" role="status">Cargando tu bolsa…</div>
 
       <div *ngIf="!isLoading() && !error() && cart.lines().length === 0" class="state-message">
-        <p>Tu bolsa está vacía.</p>
+        <p>Tu carrito está vacío.</p>
         <a class="primary-button" routerLink="/">Explorar prendas</a>
       </div>
 

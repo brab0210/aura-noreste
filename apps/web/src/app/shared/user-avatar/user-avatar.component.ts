@@ -1,12 +1,18 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 
 /** Avatar de usuario: foto si existe; si no, iniciales o una silueta genérica. */
 @Component({
   selector: 'app-user-avatar',
   standalone: true,
   template: `
-    @if (avatarUrl()) {
-      <img class="avatar" [src]="avatarUrl()" [alt]="'Avatar de ' + label()" />
+    @if (avatarUrl() && !imgFailed()) {
+      <img
+        class="avatar"
+        [src]="avatarUrl()"
+        [alt]="'Avatar de ' + label()"
+        referrerpolicy="no-referrer"
+        (error)="imgFailed.set(true)"
+      />
     } @else if (initials()) {
       <span class="avatar initials" role="img" [attr.aria-label]="'Avatar de ' + label()">{{ initials() }}</span>
     } @else {
@@ -43,6 +49,9 @@ export class UserAvatarComponent {
   readonly lastName = input<string | null>(null);
   readonly email = input<string | null>(null);
   readonly avatarUrl = input<string | null>(null);
+
+  /** Si la foto externa no carga, se cae a iniciales o silueta. */
+  readonly imgFailed = signal(false);
 
   readonly label = computed(() => this.firstName() || this.email() || 'usuario');
 

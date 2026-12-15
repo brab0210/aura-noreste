@@ -20,7 +20,7 @@ test.describe('Checkout', () => {
     await page.getByRole('button', { name: /Pagar/ }).click();
 
     await expect(page.getByRole('heading', { name: '¡Pago aprobado!' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Bolsa (0)' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Carrito (0)' })).toBeVisible();
 
     const checkout = api.calls.find((c) => c.path === '/checkout');
     expect(checkout?.headers['idempotency-key']).toBeTruthy();
