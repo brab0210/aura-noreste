@@ -10,3 +10,7 @@ uploads/
 .DS_Store
 .idea/
 .vscode/settings.json
+
+# Config web con API key de Google (usar *.example.ts como plantilla)
+apps/web/src/environments/environment.ts
+apps/web/src/environments/environment.prod.ts
