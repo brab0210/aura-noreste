@@ -8,7 +8,7 @@ import { formatArs } from '../../core/money';
 import { AdminImage, AdminProduct, AdminService, AdminVariant, Row } from './admin.service';
 
 const MONEY = /^\d{1,10}(\.\d{1,2})?$/;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
 type VariantDraft = Omit<AdminVariant, 'id'> & { id: string | null };
 
@@ -134,7 +134,7 @@ const emptyVariant = (): VariantDraft => ({
           </figure>
         </div>
         <p class="muted" *ngIf="!p.images.length">Sin imágenes todavía.</p>
-        <label>Subir imagen (JPG, PNG o WEBP, hasta 5 MB)
+        <label>Subir imagen (JPG, PNG o WEBP, hasta 3 MB)
           <input type="file" accept="image/jpeg,image/png,image/webp" [disabled]="busy()" (change)="upload($event)" />
         </label>
       </section>
@@ -257,7 +257,7 @@ export class ProductEditComponent implements OnInit {
     input.value = '';
     if (!file) return;
     if (file.size > MAX_IMAGE_BYTES) {
-      this.error.set('La imagen supera los 5 MB.');
+      this.error.set('La imagen supera los 3 MB.');
       return;
     }
     const data = new FormData();

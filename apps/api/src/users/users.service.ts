@@ -107,7 +107,7 @@ export class UsersService {
   async setAvatar(userId: string, buffer: Buffer): Promise<SafeUserProfile> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     if (!user) throw new NotFoundException('Usuario no encontrado');
-    const url = await this.storage.save(buffer);
+    const url = await this.storage.save(buffer, 'avatar');
     const previous = user.avatarUrl;
     user.avatarUrl = url;
     await this.userRepo.save(user);

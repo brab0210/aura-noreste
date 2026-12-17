@@ -10,7 +10,7 @@ import { UserAvatarComponent } from '../../shared/user-avatar/user-avatar.compon
 
 type AddressForm = Omit<Address, 'id'> & { apartment: string };
 
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const MAX_AVATAR_BYTES = 3 * 1024 * 1024;
 
 function emptyAddress(label = 'Casa', isDefault = true): AddressForm {
   return {
@@ -61,7 +61,7 @@ function emptyAddress(label = 'Casa', isDefault = true): AddressForm {
               Quitar
             </button>
           </div>
-          <p class="hint">JPG, PNG o WEBP. Hasta 5 MB.</p>
+          <p class="hint">JPG, PNG o WEBP. Hasta 3 MB.</p>
         </div>
 
         <p class="eyebrow">Mi cuenta · {{ u.role }}</p>
@@ -371,7 +371,7 @@ export class AccountComponent implements OnInit, OnDestroy {
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
-      this.errorMessage = 'La imagen supera los 5 MB.';
+      this.errorMessage = 'La imagen supera los 3 MB.';
       return;
     }
     this.avatarBusy.set(true);

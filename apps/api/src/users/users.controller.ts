@@ -51,7 +51,7 @@ export class UsersController {
       limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
     }),
   )
-  @ApiOperation({ summary: 'Subir avatar (JPG, PNG o WEBP, hasta 5 MB)' })
+  @ApiOperation({ summary: 'Subir avatar (JPG, PNG o WEBP, hasta 3 MB)' })
   uploadAvatar(
     @CurrentUser() user: AuthUserPayload,
     @UploadedFile() file: { buffer: Buffer } | undefined,
