@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -8,8 +9,12 @@ import {
   Param,
   Patch,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { MAX_IMAGE_BYTES } from '../admin/storage.service';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -38,6 +43,27 @@ export class UsersController {
     @Body() dto: UpdateProfileDto,
   ) {
     return this.usersService.updateProfile(user.id, dto);
+  }
+
+  @Post('me/avatar')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
+    }),
+  )
+  @ApiOperation({ summary: 'Subir avatar (JPG, PNG o WEBP, hasta 5 MB)' })
+  uploadAvatar(
+    @CurrentUser() user: AuthUserPayload,
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+  ) {
+    if (!file) throw new BadRequestException('Falta el archivo');
+    return this.usersService.setAvatar(user.id, file.buffer);
+  }
+
+  @Delete('me/avatar')
+  @ApiOperation({ summary: 'Quitar avatar' })
+  removeAvatar(@CurrentUser() user: AuthUserPayload) {
+    return this.usersService.removeAvatar(user.id);
   }
 
   @Get('me/addresses')

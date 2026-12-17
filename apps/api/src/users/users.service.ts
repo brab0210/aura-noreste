@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { Address } from './entities/address.entity';
+import { StorageService } from '../admin/storage.service';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { CreateAddressDto, UpdateAddressDto } from './dto/address.dto';
 
@@ -17,6 +18,7 @@ export interface SafeUserProfile {
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   needsOnboarding: boolean;
+  hasPassword: boolean;
   oauthProviders: string[];
   addresses: Address[];
   createdAt: Date;
@@ -29,6 +31,7 @@ export class UsersService {
     private readonly userRepo: Repository<User>,
     @InjectRepository(Address)
     private readonly addressRepo: Repository<Address>,
+    private readonly storage: StorageService,
   ) {}
 
   async findById(id: string): Promise<User | null> {
@@ -68,6 +71,7 @@ export class UsersService {
       isEmailVerified: user.isEmailVerified,
       isPhoneVerified: user.isPhoneVerified,
       needsOnboarding: user.needsOnboarding,
+      hasPassword: Boolean(user.passwordHash),
       oauthProviders: (user.oauthAccounts || []).map((acc) => acc.provider),
       addresses: user.addresses || [],
       createdAt: user.createdAt,
@@ -97,6 +101,27 @@ export class UsersService {
     }
 
     await this.userRepo.save(user);
+    return this.getSafeProfile(userId);
+  }
+
+  async setAvatar(userId: string, buffer: Buffer): Promise<SafeUserProfile> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+    const url = await this.storage.save(buffer);
+    const previous = user.avatarUrl;
+    user.avatarUrl = url;
+    await this.userRepo.save(user);
+    if (previous) await this.storage.remove(previous);
+    return this.getSafeProfile(userId);
+  }
+
+  async removeAvatar(userId: string): Promise<SafeUserProfile> {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('Usuario no encontrado');
+    const previous = user.avatarUrl;
+    user.avatarUrl = null;
+    await this.userRepo.save(user);
+    if (previous) await this.storage.remove(previous);
     return this.getSafeProfile(userId);
   }
 

@@ -182,6 +182,60 @@ export class AuthService {
       );
   }
 
+  updateAddress(
+    addressId: string,
+    payload: Partial<Omit<Address, 'id'>>,
+  ): Observable<Address> {
+    return this.http
+      .patch<Address>(`${this.apiBase}/users/me/addresses/${addressId}`, payload)
+      .pipe(
+        tap((addr) => {
+          const current = this._user();
+          if (!current) return;
+          const addresses = current.addresses.map((a) =>
+            a.id === addr.id ? addr : addr.isDefault ? { ...a, isDefault: false } : a,
+          );
+          this._user.set({ ...current, addresses });
+        }),
+      );
+  }
+
+  uploadAvatar(file: File): Observable<UserProfile> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http
+      .post<UserProfile>(`${this.apiBase}/users/me/avatar`, body)
+      .pipe(tap((profile) => this._user.set(profile)));
+  }
+
+  removeAvatar(): Observable<UserProfile> {
+    return this.http
+      .delete<UserProfile>(`${this.apiBase}/users/me/avatar`)
+      .pipe(tap((profile) => this._user.set(profile)));
+  }
+
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+  ): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(
+      `${this.apiBase}/auth/change-password`,
+      { currentPassword, newPassword },
+    );
+  }
+
+  changeEmail(
+    newEmail: string,
+    currentPassword: string,
+  ): Observable<MessageResponse> {
+    return this.http
+      .post<MessageResponse>(`${this.apiBase}/auth/change-email`, {
+        newEmail,
+        currentPassword,
+      })
+      .pipe(tap(() => this.loadProfile().subscribe()));
+  }
+
   startOAuth(provider: 'google' | 'github'): void {
     window.location.href = `${this.apiBase}/auth/${provider}`;
   }

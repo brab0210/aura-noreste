@@ -21,6 +21,7 @@ export interface UserProfile {
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
   needsOnboarding: boolean;
+  hasPassword: boolean;
   oauthProviders: string[];
   addresses: Address[];
   createdAt: string;
