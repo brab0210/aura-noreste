@@ -25,6 +25,7 @@ import {
   VerifyEmailDto,
   VerifyPhoneOtpDto,
 } from './dto/auth-tokens.dto';
+import { ChangeEmailDto, ChangePasswordDto } from './dto/account.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import type { AuthUserPayload } from './decorators/current-user.decorator';
@@ -159,6 +160,43 @@ export class AuthController {
   @ApiOperation({ summary: 'Restablecer contraseña mediante token' })
   resetPassword(@Body() dto: ResetPasswordDto) {
     return this.authService.resetPassword(dto.token, dto.newPassword);
+  }
+
+  @Post('change-password')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @ApiOperation({ summary: 'Cambiar contraseña (exige la actual)' })
+  changePassword(
+    @CurrentUser() user: AuthUserPayload,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    return this.authService.changePassword(
+      user.id,
+      dto.currentPassword,
+      dto.newPassword,
+    );
+  }
+
+  @Post('change-email')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @ApiOperation({
+    summary:
+      'Cambiar email (exige contraseña; reverifica con token mock en dev)',
+  })
+  changeEmail(
+    @CurrentUser() user: AuthUserPayload,
+    @Body() dto: ChangeEmailDto,
+  ) {
+    return this.authService.changeEmail(
+      user.id,
+      dto.newEmail,
+      dto.currentPassword,
+    );
   }
 
   @Post('phone/send-otp')

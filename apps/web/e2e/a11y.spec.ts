@@ -4,9 +4,9 @@ import { test, expect } from './fixtures';
 const PAGES: { name: string; path: string; auth?: boolean; ready: string }[] = [
   { name: 'catálogo', path: '/', ready: 'Camisa Lino' },
   { name: 'producto', path: '/producto/camisa-lino', ready: 'Talle y color' },
-  { name: 'bolsa', path: '/carrito', ready: 'Bolsa de compras' },
+  { name: 'bolsa', path: '/carrito', ready: 'Productos' },
   { name: 'login', path: '/login', ready: 'Iniciar sesión' },
-  { name: 'registro', path: '/register', ready: 'Crear cuenta' },
+  { name: 'registro', path: '/register', ready: 'Bienvenida a Aura Noreste' },
   { name: 'checkout', path: '/checkout', auth: true, ready: 'Datos de contacto' },
   { name: 'favoritos', path: '/favoritos', auth: true, ready: 'Favoritos' },
   { name: 'pedidos', path: '/pedidos', auth: true, ready: 'Mis pedidos' },
@@ -18,7 +18,7 @@ test.describe('Accesibilidad (axe, WCAG 2.1 AA)', () => {
       if (p.auth) api.login();
       api.cart.push({ itemId: 'i-v2m', variantId: 'v2m', quantity: 1 });
       await page.goto(p.path);
-      await expect(page.getByText(p.ready).first()).toBeVisible();
+      await expect(page.locator('main').getByText(p.ready).first()).toBeVisible();
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

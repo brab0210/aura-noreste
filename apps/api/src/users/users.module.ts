@@ -5,11 +5,12 @@ import { OAuthAccount } from './entities/oauth-account.entity';
 import { Address } from './entities/address.entity';
 import { UsersService } from './users.service';
 import { UsersController } from './users.controller';
+import { StorageService } from '../admin/storage.service';
 
 @Module({
   imports: [TypeOrmModule.forFeature([User, OAuthAccount, Address])],
   controllers: [UsersController],
-  providers: [UsersService],
+  providers: [UsersService, StorageService],
   exports: [UsersService, TypeOrmModule],
 })
 export class UsersModule {}

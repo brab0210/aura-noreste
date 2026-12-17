@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { StorefrontComponent } from './pages/storefront/storefront.component';
 import { LoginComponent } from './pages/auth/login.component';
 import { RegisterComponent } from './pages/auth/register.component';
 import { VerifyEmailComponent } from './pages/auth/verify-email.component';
@@ -17,7 +16,12 @@ import { OrderDetailComponent } from './pages/orders/order-detail.component';
 import { adminGuard, authGuard, guestGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
-  { path: '', component: StorefrontComponent, title: 'Catálogo' },
+  {
+    path: '',
+    loadComponent: () =>
+      import('./pages/storefront/storefront.component').then((m) => m.StorefrontComponent),
+    title: 'Catálogo',
+  },
   { path: 'producto/:slug', component: ProductComponent, title: 'Prenda' },
   { path: 'carrito', component: CartComponent, title: 'Bolsa de compras' },
   { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard], title: 'Finalizar compra' },

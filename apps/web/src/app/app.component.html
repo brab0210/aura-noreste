@@ -3,13 +3,18 @@
   <ng-container *ngIf="!isAdminArea()">
   <div class="announcement">
     <span>Envío gratis desde $100.000</span>
-    <span>Hasta 6 cuotas sin interés en indumentaria</span>
+    <span class="announcement-sep" aria-hidden="true">·</span>
+    <span class="announcement-extra">Hasta 6 cuotas sin interés en indumentaria</span>
   </div>
 
   <header class="header">
-    <a class="brand" routerLink="/" aria-label="Aura Noreste, inicio">aura noreste</a>
+    <a class="brand" routerLink="/" aria-label="Aura Noreste, inicio">aura <em>noreste</em></a>
 
-    <nav aria-label="Navegación principal">
+    @if (menuOpen()) {
+      <div class="menu-backdrop" aria-hidden="true" (click)="closeMenu()"></div>
+    }
+
+    <nav id="main-nav" aria-label="Navegación principal" [class.open]="menuOpen()" (click)="closeMenu()">
       <a routerLink="/" class="nav-link">Catálogo</a>
       <a *ngIf="isAuthenticated()" routerLink="/pedidos" class="nav-link">Mis pedidos</a>
       <a *ngIf="isAuthenticated()" routerLink="/account" class="nav-link">Mi cuenta</a>
@@ -29,41 +34,47 @@
             [email]="user()?.email ?? null"
             [avatarUrl]="user()?.avatarUrl ?? null"
           />
-          <span>{{ user()?.firstName || user()?.email }}</span>
         </a>
         <button type="button" class="text-button" (click)="logout()">Salir</button>
       </ng-template>
 
-      <a routerLink="/favoritos" class="text-button" aria-label="Favoritos">♡</a>
+      <a
+        routerLink="/favoritos"
+        class="icon-button"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+        </svg>
+        <span class="bag-label">Favoritos</span>
+        <span class="bag-count" *ngIf="wishlistCount() > 0"><span class="paren">(</span>{{ wishlistCount() }}<span class="paren">)</span></span>
+      </a>
 
-      <div class="mini-cart-wrap">
-        <button
-          type="button"
-          class="text-button"
-          aria-controls="mini-cart"
-          [attr.aria-expanded]="miniCartOpen()"
-          (click)="toggleMiniCart()"
-        >
-          Bolsa ({{ cart.itemCount() }})
-        </button>
+      <button
+        type="button"
+        class="icon-button menu-toggle"
+        aria-controls="main-nav"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="toggleMenu()"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          @if (menuOpen()) {
+            <path d="M6 6l12 12M18 6L6 18" />
+          } @else {
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          }
+        </svg>
+      </button>
 
-        <div id="mini-cart" class="mini-cart" *ngIf="miniCartOpen()">
-          <p class="empty" *ngIf="cart.lines().length === 0">Tu bolsa está vacía.</p>
-          <ul *ngIf="cart.lines().length > 0">
-            <li *ngFor="let line of cart.lines().slice(0, 3)">
-              <span>{{ line.productName }} × {{ line.quantity }}</span>
-              <strong>{{ formatArs(line.lineTotal) }}</strong>
-            </li>
-          </ul>
-          <p class="more" *ngIf="cart.lines().length > 3">
-            y {{ cart.lines().length - 3 }} producto(s) más
-          </p>
-          <p *ngIf="cart.lines().length > 0">
-            Subtotal: <strong>{{ formatArs(cart.totals().subtotal) }}</strong>
-          </p>
-          <a class="view" routerLink="/carrito" (click)="closeMiniCart()">Ver bolsa</a>
-        </div>
-      </div>
+      <a routerLink="/carrito" class="icon-button bag-toggle">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <path d="M2.5 4h2.4l2.3 10.6a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.76L19.5 8H6" />
+          <circle cx="9.5" cy="19" r="1.4" />
+          <circle cx="16.5" cy="19" r="1.4" />
+        </svg>
+        <span class="bag-label">Carrito</span>
+        <span class="bag-count"><span class="paren">(</span>{{ cart.itemCount() }}<span class="paren">)</span></span>
+      </a>
     </div>
   </header>
   </ng-container>

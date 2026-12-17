@@ -1,12 +1,19 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 
 /** Avatar de usuario: foto si existe; si no, iniciales o una silueta genérica. */
 @Component({
   selector: 'app-user-avatar',
   standalone: true,
+  host: { '[style.--avatar-size.px]': 'size()' },
   template: `
-    @if (avatarUrl()) {
-      <img class="avatar" [src]="avatarUrl()" [alt]="'Avatar de ' + label()" />
+    @if (avatarUrl() && !imgFailed()) {
+      <img
+        class="avatar"
+        [src]="avatarUrl()"
+        [alt]="'Avatar de ' + label()"
+        referrerpolicy="no-referrer"
+        (error)="imgFailed.set(true)"
+      />
     } @else if (initials()) {
       <span class="avatar initials" role="img" [attr.aria-label]="'Avatar de ' + label()">{{ initials() }}</span>
     } @else {
@@ -24,9 +31,9 @@ import { Component, computed, input } from '@angular/core';
       .avatar {
         display: flex; align-items: center; justify-content: center;
         box-sizing: border-box;
-        width: 34px; height: 34px; border-radius: 50%;
+        width: var(--avatar-size, 34px); height: var(--avatar-size, 34px); border-radius: 50%;
         background: var(--color-sand); color: var(--color-ink);
-        font-size: 0.8rem; font-weight: 600; line-height: 1;
+        font-size: calc(var(--avatar-size, 34px) * 0.38); font-weight: 600; line-height: 1;
         object-fit: cover; overflow: hidden;
       }
       img.avatar { display: block; }
@@ -39,10 +46,14 @@ import { Component, computed, input } from '@angular/core';
   ],
 })
 export class UserAvatarComponent {
+  readonly size = input(34);
   readonly firstName = input<string | null>(null);
   readonly lastName = input<string | null>(null);
   readonly email = input<string | null>(null);
   readonly avatarUrl = input<string | null>(null);
+
+  /** Si la foto externa no carga, se cae a iniciales o silueta. */
+  readonly imgFailed = signal(false);
 
   readonly label = computed(() => this.firstName() || this.email() || 'usuario');
 

@@ -26,7 +26,6 @@ if (!dbUrl) {
 const AppDataSource = new DataSource({
   type: 'postgres',
   url: dbUrl,
-  ssl: { rejectUnauthorized: false },
   entities: [Category, Product, ProductVariant, ProductImage, ExchangeRate],
   synchronize: false,
 });

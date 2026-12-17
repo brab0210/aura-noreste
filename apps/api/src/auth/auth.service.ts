@@ -359,6 +359,88 @@ export class AuthService {
     return { message: 'Contraseña actualizada correctamente.' };
   }
 
+  private async assertCurrentPassword(userId: string, password: string) {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('Usuario no encontrado');
+    if (!user.passwordHash) {
+      throw new BadRequestException(
+        'Tu cuenta usa un proveedor externo y no tiene contraseña propia.',
+      );
+    }
+    if (!(await bcrypt.compare(password, user.passwordHash))) {
+      throw new BadRequestException('La contraseña actual es incorrecta.');
+    }
+    return user;
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    await this.assertCurrentPassword(userId, currentPassword);
+    if (currentPassword === newPassword) {
+      throw new BadRequestException(
+        'La nueva contraseña debe ser distinta de la actual.',
+      );
+    }
+    const passwordHash = await bcrypt.hash(newPassword, this.saltRounds);
+    await this.userRepo.update(userId, { passwordHash });
+    // Cierra las demás sesiones; la actual sigue con su access token hasta que expire.
+    await this.refreshRepo.update(
+      { userId, revokedAt: IsNull() },
+      { revokedAt: new Date() },
+    );
+    return {
+      message:
+        'Contraseña actualizada. Vas a tener que iniciar sesión de nuevo en otros dispositivos.',
+    };
+  }
+
+  async changeEmail(userId: string, newEmail: string, currentPassword: string) {
+    const user = await this.assertCurrentPassword(userId, currentPassword);
+    const normalized = newEmail.toLowerCase().trim();
+    if (normalized === user.email) {
+      throw new BadRequestException('Ese ya es tu email actual.');
+    }
+    const taken = await this.userRepo.findOne({ where: { email: normalized } });
+    if (taken) {
+      throw new ConflictException('Ya existe una cuenta con ese email.');
+    }
+
+    await this.userRepo.update(userId, {
+      email: normalized,
+      isEmailVerified: false,
+    });
+    await this.verificationRepo.update(
+      {
+        userId,
+        type: VerificationType.EMAIL_VERIFICATION,
+        usedAt: IsNull(),
+      },
+      { usedAt: new Date() },
+    );
+
+    const rawToken = this.generateRandomToken(24);
+    await this.verificationRepo.save(
+      this.verificationRepo.create({
+        type: VerificationType.EMAIL_VERIFICATION,
+        tokenHash: this.hashToken(rawToken),
+        target: normalized,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        userId,
+      }),
+    );
+    this.logger.log(
+      `[EMAIL VERIFICATION] Token generado para ${normalized}: ${rawToken}`,
+    );
+
+    return {
+      message: 'Email actualizado. Verificá la nueva dirección.',
+      ...(!this.isProduction() ? { devVerificationToken: rawToken } : {}),
+    };
+  }
+
   async handleOAuthLogin(
     payload: OAuthProfilePayload,
     meta: SessionMeta,

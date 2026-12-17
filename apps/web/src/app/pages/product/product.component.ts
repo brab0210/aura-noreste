@@ -58,13 +58,24 @@ const MAX_QTY_PER_ADD = 10;
           </fieldset>
 
           <div class="buy-row">
-            <label class="qty">
-              Cantidad
-              <select (change)="quantity.set(+$any($event.target).value)" [disabled]="quantityOptions().length === 0">
-                <option *ngIf="quantityOptions().length === 0" selected>–</option>
-                <option *ngFor="let n of quantityOptions()" [value]="n" [selected]="n === quantity()">{{ n }}</option>
-              </select>
-            </label>
+            <div class="qty">
+              <span id="qty-label">Cantidad</span>
+              <div class="stepper" role="group" aria-labelledby="qty-label">
+                <button
+                  type="button"
+                  [disabled]="quantityOptions().length === 0 || quantity() <= 1"
+                  aria-label="Disminuir cantidad"
+                  (click)="stepQuantity(-1)"
+                >−</button>
+                <span class="stepper-value" aria-live="polite">{{ quantityOptions().length ? quantity() : '–' }}</span>
+                <button
+                  type="button"
+                  [disabled]="quantityOptions().length === 0 || quantity() >= maxQuantity()"
+                  aria-label="Aumentar cantidad"
+                  (click)="stepQuantity(1)"
+                >+</button>
+              </div>
+            </div>
 
             <button type="button" class="primary-button" [disabled]="quantityOptions().length === 0 || busy()" (click)="addToCart(p)">
               {{ busy() ? 'Agregando…' : soldOut(p) ? 'Sin stock' : 'Agregar a la bolsa' }}
@@ -124,8 +135,13 @@ const MAX_QTY_PER_ADD = 10;
       .variant-option:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: line-through; }
       .out { display: block; font-size: 0.7rem; text-decoration: none; }
       .buy-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-      .qty { display: grid; gap: 4px; font-size: 0.85rem; }
-      select { padding: 8px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+      .qty { display: grid; gap: 6px; font-size: 0.85rem; color: var(--color-ink-muted); }
+      .stepper { display: inline-flex; align-items: center; justify-self: start; border: 1px solid var(--color-border); border-radius: var(--radius-pill); height: 48px; background: var(--color-white); }
+      .stepper button { width: 44px; height: 44px; border: 0; background: none; color: var(--color-brand-primary); font-size: 1.2rem; border-radius: var(--radius-pill); cursor: pointer; }
+      .stepper button:hover:not(:disabled) { background: var(--color-canvas-subtle); }
+      .stepper button:disabled { color: var(--color-ink-faint); cursor: not-allowed; }
+      .stepper button:focus-visible { outline: 2px solid var(--color-brand-primary); outline-offset: 2px; }
+      .stepper-value { min-width: 36px; text-align: center; font-weight: 600; color: var(--color-ink); font-variant-numeric: tabular-nums; }
       .primary-button { background: var(--color-brand-primary); color: var(--color-white); border: 0; border-radius: var(--radius-sm); padding: 12px 20px; cursor: pointer; }
       .primary-button:disabled { opacity: 0.5; cursor: not-allowed; }
       .fav { background: none; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 12px 16px; cursor: pointer; }
@@ -165,6 +181,13 @@ export class ProductComponent implements OnInit {
     const inCart = this.cart.lines().find(l => l.variantId === variant.id)?.quantity ?? 0;
     return Math.max(0, variant.stock - inCart);
   });
+
+  readonly maxQuantity = computed(() => this.quantityOptions().at(-1) ?? 1);
+
+  stepQuantity(delta: number): void {
+    const next = Math.min(Math.max(this.quantity() + delta, 1), this.maxQuantity());
+    this.quantity.set(next);
+  }
 
   readonly quantityOptions = computed(() => {
     const max = Math.min(this.availableForSelected(), MAX_QTY_PER_ADD);
