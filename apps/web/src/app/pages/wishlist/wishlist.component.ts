@@ -13,7 +13,7 @@ import { formatArs } from '../../core/money';
     <section class="wishlist-page">
       <h1>Favoritos</h1>
 
-      <div *ngIf="isLoading()" class="state-message" role="status">Cargando favoritos…</div>
+      <div *ngIf="isLoading() && wishlist.items().length === 0" class="state-message" role="status">Cargando favoritos…</div>
 
       <div *ngIf="!isLoading() && wishlist.items().length === 0" class="state-message">
         <p>Todavía no guardaste prendas.</p>

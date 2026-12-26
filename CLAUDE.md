@@ -10,6 +10,8 @@ E-commerce de indumentaria de catálogo único (proyecto de portfolio). Identida
 - **Antes de tocar código:** leer `docs/ROADMAP.md` (hito actual, criterios de salida) y el README del área afectada.
 - **Secretos:** nunca escribir credenciales, tokens ni `DATABASE_URL` reales en código, docs, commits o chat. Sólo `.env.example` con placeholders. `.env` está ignorado.
 - **Git:** no commitear ni pushear sin pedido explícito. Nunca `--no-verify` ni force push a `main` o `develop`.
+- Todo secreto (`JWT_*`, `MERCADOPAGO_*`, etc.) debe fallar el arranque en `production` si falta; nunca un valor de fallback hardcodeado en código, ni siquiera "sólo para dev".
+- Los logs de servidor nunca incluyen tokens, códigos OTP ni contraseñas en texto plano, en ningún entorno.
 - **Flujo de ramas:**
   1. Trabajo en `feat/*` / `fix/*` / `chore/*`, creada desde `develop`.
   2. PR a `develop`. Validar con tests, lint y build.
@@ -68,6 +70,7 @@ README_REINGENIERIA.md # decisiones de producto y datos (referencia)
 ## Convenciones
 
 ### Backend (NestJS)
+
 - Un módulo por dominio: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`, `entities/`.
 - Prefijo global `/api/v1`. Documentar endpoints con decoradores Swagger.
 - DTOs con class-validator; `ValidationPipe` global. Nunca devolver hashes, refresh tokens ni datos del proveedor de pago.
@@ -78,6 +81,7 @@ README_REINGENIERIA.md # decisiones de producto y datos (referencia)
 - Tests: servicios críticos con unit tests; auth, stock, cupones y checkout con integración.
 
 ### Frontend (Angular)
+
 - Standalone components, rutas lazy por feature. Lógica en servicios con signals.
 - Access token sólo en memoria. Nunca `localStorage` para tokens.
 - Interceptor HTTP para auth; guards `authGuard`, `guestGuard` y de rol para admin.
