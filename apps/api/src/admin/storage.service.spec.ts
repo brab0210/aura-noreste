@@ -38,13 +38,18 @@ describe('optimizeImage', () => {
   });
 
   it('rechaza lo que no es una imagen JPG, PNG o WEBP', async () => {
-    await expect(optimizeImage(Buffer.from('<svg onload=x>'))).rejects.toBeInstanceOf(
-      BadRequestException,
-    );
+    await expect(
+      optimizeImage(Buffer.from('<svg onload=x>')),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it('rechaza una imagen dañada', async () => {
-    const broken = Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(32)]);
-    await expect(optimizeImage(broken)).rejects.toBeInstanceOf(BadRequestException);
+    const broken = Buffer.concat([
+      Buffer.from('ffd8ffe0', 'hex'),
+      Buffer.alloc(32),
+    ]);
+    await expect(optimizeImage(broken)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
   });
 });

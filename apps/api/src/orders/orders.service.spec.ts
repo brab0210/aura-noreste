@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -104,6 +105,7 @@ function setup(
     decrement: jest.fn(() => Promise.resolve()),
     increment: jest.fn(() => Promise.resolve()),
     delete: jest.fn(() => Promise.resolve()),
+    count: jest.fn(() => Promise.resolve(0)),
   };
 
   const dataSource = {
@@ -206,6 +208,37 @@ describe('OrdersService.checkout', () => {
       ConflictException,
     );
     expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 1])('permite comprar con %i compras pagadas', async (paid) => {
+    const { service, manager } = setup();
+    manager.count.mockResolvedValueOnce(paid);
+
+    await service.checkout(user, deliveryDto());
+
+    expect(manager.count).toHaveBeenCalledWith(Order, {
+      where: { userId: 'user-1', status: OrderStatus.PAID },
+    });
+    expect(manager.save).toHaveBeenCalled();
+  });
+
+  it('bloquea la tercera compra de un usuario no admin', async () => {
+    const { service, manager } = setup();
+    manager.count.mockResolvedValueOnce(2);
+
+    await expect(service.checkout(user, deliveryDto())).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(manager.save).not.toHaveBeenCalled();
+  });
+
+  it('el admin no tiene límite de compras', async () => {
+    const { service, manager } = setup();
+    manager.count.mockResolvedValue(9);
+
+    await service.checkout({ ...user, role: 'ADMIN' }, deliveryDto());
+
+    expect(manager.save).toHaveBeenCalled();
   });
 
   it('rechaza un carrito vacío sin abrir transacción', async () => {

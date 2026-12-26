@@ -24,11 +24,31 @@ const img = (photo: string) =>
   `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=800&h=1000&q=80`;
 
 const CATEGORIES = [
-  { name: 'Remeras', slug: 'remeras', description: 'Algodón puro y líneas relajadas.' },
-  { name: 'Camisas', slug: 'camisas', description: 'Texturas nobles para todo momento.' },
-  { name: 'Pantalones', slug: 'pantalones', description: 'Calces cómodos y cortes anchos.' },
-  { name: 'Vestidos', slug: 'vestidos', description: 'Fluidez y tonos tierra del litoral.' },
-  { name: 'Tejidos', slug: 'tejidos', description: 'Punto suave para las noches frescas.' },
+  {
+    name: 'Remeras',
+    slug: 'remeras',
+    description: 'Algodón puro y líneas relajadas.',
+  },
+  {
+    name: 'Camisas',
+    slug: 'camisas',
+    description: 'Texturas nobles para todo momento.',
+  },
+  {
+    name: 'Pantalones',
+    slug: 'pantalones',
+    description: 'Calces cómodos y cortes anchos.',
+  },
+  {
+    name: 'Vestidos',
+    slug: 'vestidos',
+    description: 'Fluidez y tonos tierra del litoral.',
+  },
+  {
+    name: 'Tejidos',
+    slug: 'tejidos',
+    description: 'Punto suave para las noches frescas.',
+  },
 ];
 
 const COLORS = [
@@ -62,7 +82,8 @@ const PRODUCTS: DemoProduct[] = [
     gender: Gender.UNISEX,
     price: 28000,
     featured: true,
-    description: 'Remera básica de algodón peinado, cuello redondo y caída recta.',
+    description:
+      'Remera básica de algodón peinado, cuello redondo y caída recta.',
     photo: 'photo-1651761179569-4ba2aa054997',
     colors: ['Blanco', 'Carbón'],
     sizes: ['S', 'M', 'L', 'XL'],
@@ -73,7 +94,8 @@ const PRODUCTS: DemoProduct[] = [
     category: 'remeras',
     gender: Gender.UNISEX,
     price: 31000,
-    description: 'Jersey de algodón con bolsillo al pecho y costuras reforzadas.',
+    description:
+      'Jersey de algodón con bolsillo al pecho y costuras reforzadas.',
     photo: 'photo-1633966887768-64f9a867bdba',
     colors: ['Verde Yerba', 'Arena'],
     sizes: ['S', 'M', 'L'],
@@ -107,7 +129,8 @@ const PRODUCTS: DemoProduct[] = [
     category: 'pantalones',
     gender: Gender.WOMEN,
     price: 74000,
-    description: 'Camisola y pantalón ancho con estampado de inspiración litoraleña.',
+    description:
+      'Camisola y pantalón ancho con estampado de inspiración litoraleña.',
     photo: 'photo-1769063382633-ef27742cf2a1',
     colors: ['Terracota', 'Arena'],
     sizes: ['S', 'M', 'L'],
@@ -230,7 +253,12 @@ async function run(): Promise<void> {
             colorCode: colorCode.get(color) ?? null,
             priceArs: product.basePriceArs,
             // un talle con poco stock y uno agotado para probar bordes del carrito
-            stock: i === 0 ? 1 : i === p.sizes.length - 1 && color === p.colors[0] ? 0 : 12,
+            stock:
+              i === 0
+                ? 1
+                : i === p.sizes.length - 1 && color === p.colors[0]
+                  ? 0
+                  : 12,
             productId: product.id,
           } as Partial<ProductVariant>),
         );
@@ -239,12 +267,24 @@ async function run(): Promise<void> {
     await m.save(variants);
     created++;
   }
-  console.log(`Productos: ${created} creados, ${PRODUCTS.length - created} ya existían.`);
+  console.log(
+    `Productos: ${created} creados, ${PRODUCTS.length - created} ya existían.`,
+  );
 
   // Promociones: la activa cubre Remeras (2 productos); la pausada cubre Vestidos (2 productos).
   const promos = [
-    { name: 'Demo · Remeras -20%', pct: 20, category: 'remeras', isActive: true },
-    { name: 'Demo · Vestidos -15% (pausada)', pct: 15, category: 'vestidos', isActive: false },
+    {
+      name: 'Demo · Remeras -20%',
+      pct: 20,
+      category: 'remeras',
+      isActive: true,
+    },
+    {
+      name: 'Demo · Vestidos -15% (pausada)',
+      pct: 15,
+      category: 'vestidos',
+      isActive: false,
+    },
   ];
   for (const p of promos) {
     if (await m.findOne(Promotion, { where: { name: p.name } })) continue;
@@ -273,12 +313,17 @@ async function run(): Promise<void> {
     );
   }
 
-  console.log('Seed demo listo. Cupón: AURA10 (10%, mínimo $30.000, 1 uso por usuario).');
+  console.log(
+    'Seed demo listo. Cupón: AURA10 (10%, mínimo $30.000, 1 uso por usuario).',
+  );
   await AppDataSource.destroy();
 }
 
 run().catch(async (err) => {
-  console.error('Error en seed:demo:', err instanceof Error ? err.message : err);
+  console.error(
+    'Error en seed:demo:',
+    err instanceof Error ? err.message : err,
+  );
   if (AppDataSource.isInitialized) await AppDataSource.destroy();
   process.exit(1);
 });

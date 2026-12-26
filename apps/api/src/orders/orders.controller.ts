@@ -54,6 +54,15 @@ export class OrdersController {
     return this.ordersService.checkout(user, dto, key);
   }
 
+  @Get('checkout/quota')
+  @ApiOperation({
+    summary: 'Compras de prueba disponibles para el usuario',
+    description: 'Para administradores `limit` y `remaining` son null.',
+  })
+  quota(@CurrentUser() user: AuthUserPayload) {
+    return this.ordersService.getPurchaseQuota(user);
+  }
+
   @Get('orders')
   @ApiOperation({ summary: 'Órdenes del usuario autenticado' })
   list(@CurrentUser() user: AuthUserPayload) {

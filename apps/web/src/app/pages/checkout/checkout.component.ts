@@ -16,6 +16,7 @@ import {
 } from '../../core/checkout/checkout.service';
 import { apiErrorMessage } from '../../core/api-error';
 import { formatArs } from '../../core/money';
+import { TestCardComponent } from '../../shared/test-card/test-card.component';
 
 type Step = 'contact' | 'delivery' | 'review';
 
@@ -24,7 +25,7 @@ const POSTAL_CODE = /^[A-Za-z]?\d{4}([A-Za-z]{3})?$/;
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TestCardComponent],
   template: `
     <section class="checkout-page">
       <h1>Finalizar compra</h1>
@@ -166,13 +167,22 @@ const POSTAL_CODE = /^[A-Za-z]?\d{4}([A-Za-z]{3})?$/;
               </div>
             </dl>
             <p class="muted">Al pagar reservamos tu stock por 10 minutos mientras completás el pago en Mercado Pago.</p>
+            <p *ngIf="quotaExhausted(); else testCardHint" class="feedback error" role="alert">
+              Ya usaste tus 2 compras de prueba.
+            </p>
+            <ng-template #testCardHint>
+              <details class="test-card-hint">
+                <summary>¿Vas a probar la compra? Ver datos de la tarjeta de prueba</summary>
+                <app-test-card [remaining]="remaining()" />
+              </details>
+            </ng-template>
             <p *ngIf="payError()" class="feedback error" role="alert">
               {{ payError() }}
               <a routerLink="/carrito" class="link-button">Revisar la bolsa</a>
             </p>
             <div class="actions">
               <button type="button" class="link-button" [disabled]="paying()" (click)="step.set('delivery')">Volver</button>
-              <button type="button" class="primary-button" [disabled]="paying() || cart.hasStockIssue()" (click)="pay()">
+              <button type="button" class="primary-button" [disabled]="paying() || cart.hasStockIssue() || quotaExhausted()" (click)="pay()">
                 {{ paying() ? 'Redirigiendo a Mercado Pago…' : 'Pagar ' + formatArs(estimatedTotal()) }}
               </button>
             </div>
@@ -244,6 +254,7 @@ const POSTAL_CODE = /^[A-Za-z]?\d{4}([A-Za-z]{3})?$/;
       .totals dd { margin: 0; }
       .grand-total { font-weight: 700; border-top: 1px solid var(--color-border); padding-top: 8px; }
       .feedback.error { color: var(--color-accent-terracota); margin-top: 16px; }
+      .test-card-hint summary { cursor: pointer; color: var(--color-brand-primary); font-size: 0.9rem; margin-bottom: var(--space-sm); }
       .state-message { text-align: center; padding: 48px 0; color: var(--color-ink-muted); }
     `,
   ],
@@ -274,6 +285,8 @@ export class CheckoutComponent implements OnInit {
   readonly stepError = signal<string | null>(null);
   readonly payError = signal<string | null>(null);
   readonly paying = signal(false);
+  readonly remaining = signal<number | null>(null);
+  readonly quotaExhausted = computed(() => this.remaining() === 0);
 
   readonly savedAddresses = computed<Address[]>(() => this.auth.user()?.addresses ?? []);
   readonly selectedPickup = computed(
@@ -329,6 +342,12 @@ export class CheckoutComponent implements OnInit {
     this.addressForm.controls.postalCode.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.quote.set(null));
+
+    // La ruta exige sesión, así que el cupo se puede pedir directamente.
+    this.checkout.quota().subscribe({
+      next: (quota) => this.remaining.set(quota.remaining),
+      error: () => {},
+    });
 
     this.cart.load().subscribe({
       next: () => this.loading.set(false),

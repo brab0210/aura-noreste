@@ -45,3 +45,32 @@ test.describe('Carrito y favoritos', () => {
     await expect(page.getByRole('link', { name: 'Camisa Lino' })).toHaveCount(0);
   });
 });
+
+test.describe('Tarjeta de prueba', () => {
+  test.describe('primera visita', () => {
+    test.use({ testCardSeen: false });
+
+    test('muestra el aviso una sola vez y lo deja a mano junto al botón', async ({ page, api }) => {
+      api.cart.push({ itemId: 'i-v2m', variantId: 'v2m', quantity: 1 });
+      await page.goto('/carrito');
+      const dialog = page.getByRole('dialog', { name: 'Probá el checkout' });
+      await expect(dialog).toContainText('5031 7557 3453 0604');
+      await dialog.getByRole('button', { name: 'Entendido' }).click();
+
+      await page.reload();
+      await expect(page.getByRole('heading', { name: 'Resumen' })).toBeVisible();
+      await expect(dialog).toBeHidden();
+      await page.getByText('Ver datos de la tarjeta de prueba').click();
+      await expect(page.getByText('5031 7557 3453 0604').first()).toBeVisible();
+    });
+  });
+
+  test('sin cupo deshabilita la compra', async ({ page, api }) => {
+    api.login();
+    api.purchasesLeft = 0;
+    api.cart.push({ itemId: 'i-v2m', variantId: 'v2m', quantity: 1 });
+    await page.goto('/carrito');
+    await expect(page.getByText('Ya usaste tus 2 compras de prueba.')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Continuar al pago' })).toHaveAttribute('aria-disabled', 'true');
+  });
+});

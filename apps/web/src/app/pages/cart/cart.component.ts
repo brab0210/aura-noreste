@@ -1,17 +1,31 @@
-import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { filter, switchMap, take } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { CartLine, CartService } from '../../core/cart/cart.service';
+import { CheckoutService } from '../../core/checkout/checkout.service';
+import { TestCardComponent } from '../../shared/test-card/test-card.component';
 import { apiErrorMessage } from '../../core/api-error';
 import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TestCardComponent],
   template: `
     <section class="cart-page">
       <header class="cart-head">
@@ -145,9 +159,9 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
           </dl>
 
           <a class="pill-button full" routerLink="/checkout"
-            [class.disabled]="cart.hasStockIssue()"
-            [attr.aria-disabled]="cart.hasStockIssue()"
-            [attr.tabindex]="cart.hasStockIssue() ? -1 : null">
+            [class.disabled]="cart.hasStockIssue() || quotaExhausted()"
+            [attr.aria-disabled]="cart.hasStockIssue() || quotaExhausted()"
+            [attr.tabindex]="cart.hasStockIssue() || quotaExhausted() ? -1 : null">
             {{ auth.isAuthenticated() ? 'Continuar al pago' : 'Iniciá sesión para pagar' }}
           </a>
           <p *ngIf="!auth.isAuthenticated()" class="muted note">Tu carrito se conserva al ingresar.</p>
@@ -155,11 +169,27 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
           <p *ngIf="cart.hasStockIssue()" class="stock-warning" role="alert">
             Ajustá las cantidades marcadas antes de continuar.
           </p>
+
+          <p *ngIf="quotaExhausted(); else testCardHint" class="stock-warning" role="alert">
+            Ya usaste tus 2 compras de prueba.
+          </p>
+          <ng-template #testCardHint>
+            <details class="test-card-hint">
+              <summary>¿Vas a probar la compra? Ver datos de la tarjeta de prueba</summary>
+              <app-test-card [remaining]="remaining()" />
+            </details>
+          </ng-template>
         </aside>
       </div>
 
       <p class="sr-only" role="status" aria-live="polite">{{ message() }}</p>
       <p *ngIf="error()" class="feedback error" role="alert">{{ error() }}</p>
+
+      <dialog #testCardDialog class="test-card-dialog" aria-labelledby="test-card-title" (close)="markTestCardSeen()">
+        <h2 id="test-card-title" class="card-title">Probá el checkout</h2>
+        <app-test-card [remaining]="remaining()" />
+        <button type="button" class="pill-button full" (click)="testCardDialog.close()">Entendido</button>
+      </dialog>
     </section>
   `,
   styles: [
@@ -385,6 +415,11 @@ import { FREE_SHIPPING_THRESHOLD_ARS, formatArs } from '../../core/money';
       }
       .stock-warning { color: var(--color-accent-terracota); font-size: 0.85rem; margin-top: 6px; }
       .summary .stock-warning { margin-top: var(--space-md); }
+      .test-card-hint { margin-top: var(--space-md); }
+      .test-card-hint summary { cursor: pointer; color: var(--color-brand-primary); font-size: 0.9rem; margin-bottom: var(--space-sm); }
+      .test-card-dialog { margin: auto; width: min(420px, 100% - 2 * var(--space-md)); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-white); padding: var(--space-lg); box-shadow: var(--shadow-md); }
+      .test-card-dialog::backdrop { background: color-mix(in srgb, var(--color-ink) 50%, transparent); }
+      .test-card-dialog h2 { margin-bottom: var(--space-sm); }
       .feedback { margin-top: var(--space-md); }
       .feedback.error { color: var(--color-accent-terracota); }
       .feedback.ok { color: var(--color-brand-primary); }
@@ -437,6 +472,10 @@ export class CartComponent implements OnInit, OnDestroy {
   readonly cart = inject(CartService);
   readonly auth = inject(AuthService);
   readonly formatArs = formatArs;
+  private readonly checkout = inject(CheckoutService);
+  private readonly testCardDialog = viewChild<ElementRef<HTMLDialogElement>>('testCardDialog');
+  readonly remaining = signal<number | null>(null);
+  readonly quotaExhausted = computed(() => this.remaining() === 0);
   private readonly pendingQty = signal<Record<string, number>>({});
   readonly removingIds = signal<ReadonlySet<string>>(new Set());
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -454,6 +493,38 @@ export class CartComponent implements OnInit, OnDestroy {
   readonly shippingProgress = computed(() =>
     Math.min(100, Math.round((Number(this.cart.totals().subtotal) / FREE_SHIPPING_THRESHOLD_ARS) * 100)),
   );
+
+  constructor() {
+    // El cupo requiere sesión, que puede restaurarse después de crear el componente.
+    toObservable(this.auth.isAuthenticated)
+      .pipe(
+        filter(Boolean),
+        take(1),
+        switchMap(() => this.checkout.quota()),
+        takeUntilDestroyed(),
+      )
+      .subscribe({
+        next: (quota) => this.remaining.set(quota.remaining),
+        error: () => {},
+      });
+
+    // Primera visita con productos: muestra los datos de la tarjeta de prueba.
+    effect(() => {
+      const dialog = this.testCardDialog()?.nativeElement;
+      if (!dialog || dialog.open || !this.auth.initialized()) return;
+      if (this.cart.lines().length === 0 || this.quotaExhausted()) return;
+      if (localStorage.getItem(this.testCardSeenKey())) return;
+      dialog.showModal();
+    });
+  }
+
+  markTestCardSeen(): void {
+    localStorage.setItem(this.testCardSeenKey(), '1');
+  }
+
+  private testCardSeenKey(): string {
+    return `aura.testCardSeen.${this.auth.user()?.id ?? 'guest'}`;
+  }
 
   /** Hasta el stock de la variante (máx. 10), sin ocultar la cantidad actual del ítem. */
   maxFor(line: CartLine): number {

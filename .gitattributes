@@ -1,0 +1,2 @@
+# LF en todos los sistemas: Prettier lo exige y en Windows Git convertía a CRLF.
+* text=auto eol=lf

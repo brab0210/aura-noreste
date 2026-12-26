@@ -15,6 +15,12 @@ export type PaymentStatus =
   | 'REFUNDED'
   | 'CHARGED_BACK';
 
+export interface PurchaseQuota {
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+}
+
 export interface PickupPoint {
   id: string;
   name: string;
@@ -109,6 +115,10 @@ export interface PaymentSync {
 export class CheckoutService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = API_BASE;
+
+  quota(): Observable<PurchaseQuota> {
+    return this.http.get<PurchaseQuota>(`${this.apiUrl}/checkout/quota`);
+  }
 
   pickupPoints(): Observable<PickupPoint[]> {
     return this.http.get<PickupPoint[]>(`${this.apiUrl}/pickup-points`);

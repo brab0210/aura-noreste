@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -26,6 +27,7 @@ import { PricingService } from '../promotions/pricing.service';
 import { ShippingService } from '../shipping/shipping.service';
 import type { PickupPoint } from '../shipping/shipping.constants';
 import type { AuthUserPayload } from '../auth/decorators/current-user.decorator';
+import { UserRole } from '../users/entities/user.entity';
 import { InventoryService } from './inventory.service';
 import { fromCents, toCents } from '../common/money';
 import {
@@ -39,6 +41,15 @@ import { OrderItem } from './entities/order-item.entity';
 import { Order } from './entities/order.entity';
 import { Shipment } from './entities/shipment.entity';
 import type { CheckoutDto } from './dto/checkout.dto';
+
+/** Compras pagadas que puede completar cada usuario no admin (tienda demo). */
+export const MAX_PURCHASES_PER_USER = 2;
+
+export interface PurchaseQuota {
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+}
 
 const ORDER_RELATIONS: FindOptionsRelations<Order> = {
   items: true,
@@ -120,6 +131,36 @@ export class OrdersService {
     }
   }
 
+  /** Cupo de compras de prueba. Sólo cuentan las órdenes pagadas. */
+  async getPurchaseQuota(user: AuthUserPayload): Promise<PurchaseQuota> {
+    const used = await this.orderRepo.count({
+      where: { userId: user.id, status: OrderStatus.PAID },
+    });
+    if (user.role === String(UserRole.ADMIN)) {
+      return { limit: null, used, remaining: null };
+    }
+    return {
+      limit: MAX_PURCHASES_PER_USER,
+      used,
+      remaining: Math.max(0, MAX_PURCHASES_PER_USER - used),
+    };
+  }
+
+  private async assertPurchaseAllowed(
+    manager: EntityManager,
+    user: AuthUserPayload,
+  ): Promise<void> {
+    if (user.role === String(UserRole.ADMIN)) return;
+    const paid = await manager.count(Order, {
+      where: { userId: user.id, status: OrderStatus.PAID },
+    });
+    if (paid >= MAX_PURCHASES_PER_USER) {
+      throw new ForbiddenException(
+        `Ya usaste tus ${MAX_PURCHASES_PER_USER} compras de prueba`,
+      );
+    }
+  }
+
   private async createOrder(
     manager: EntityManager,
     user: AuthUserPayload,
@@ -128,6 +169,7 @@ export class OrdersService {
     pickupPoint: PickupPoint | undefined,
     idempotencyKey: string | undefined,
   ): Promise<string> {
+    await this.assertPurchaseAllowed(manager, user);
     const now = new Date();
     await this.inventory.releaseExpired(manager, now);
     await this.supersedePendingOrders(manager, user.id);

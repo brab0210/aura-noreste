@@ -76,6 +76,7 @@ export class MockApi {
   loggedIn = false;
   cart: { itemId: string; variantId: string; quantity: number }[] = [];
   coupon: string | null = null;
+  purchasesLeft = 2;
   wishlist = new Set<string>();
   orders: Record<string, unknown>[] = [];
   /** Peticiones recibidas, para afirmar contratos (p. ej. que no se envía el total). */
@@ -206,6 +207,10 @@ export class MockApi {
     // Checkout y pago
     if (key === 'GET /pickup-points') {
       return [200, [{ id: 'posadas-centro', name: 'Posadas Centro', address: 'Bolívar 1550', city: 'Posadas', hours: 'Lun a Vie 9 a 19' }]];
+    }
+    if (key === 'GET /checkout/quota') {
+      if (!this.requireAuth(headers)) return unauthorized;
+      return [200, { limit: 2, used: 2 - this.purchasesLeft, remaining: this.purchasesLeft }];
     }
     if (key === 'POST /checkout') {
       if (!this.requireAuth(headers)) return unauthorized;

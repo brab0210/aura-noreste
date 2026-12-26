@@ -62,7 +62,9 @@ export async function optimizeImage(
       .webp({ quality: WEBP_QUALITY })
       .toBuffer();
   } catch {
-    throw new BadRequestException('La imagen está dañada o es demasiado grande');
+    throw new BadRequestException(
+      'La imagen está dañada o es demasiado grande',
+    );
   }
 }
 
@@ -128,7 +130,9 @@ export class StorageService {
           },
           (error, result) => {
             if (error || !result) {
-              this.logger.error(`Falló la subida a Cloudinary: ${String(error)}`);
+              this.logger.error(
+                `Falló la subida a Cloudinary: ${error?.message ?? 'respuesta vacía'}`,
+              );
               reject(new BadRequestException('No se pudo guardar la imagen'));
               return;
             }

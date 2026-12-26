@@ -42,7 +42,9 @@ async function run(): Promise<void> {
 
   console.log(`Base: ${target}`);
   console.log(`Tablas a vaciar (${tables.length}): ${tables.join(', ')}`);
-  console.log(withUsers ? 'Incluye usuarios.' : 'Conserva usuarios y sus sesiones.');
+  console.log(
+    withUsers ? 'Incluye usuarios.' : 'Conserva usuarios y sus sesiones.',
+  );
 
   if (!args.has('--yes')) {
     console.log('\nNo se borró nada. Repetí con --yes para confirmar.');
